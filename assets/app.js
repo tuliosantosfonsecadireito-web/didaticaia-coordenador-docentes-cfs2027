@@ -322,23 +322,47 @@ function renderVersionPanel() {
 }
 
 /* ---------- Decks ---------- */
+const DECK_THUMBS = { 1: 'media/slides/sl_d1_s04.webp', 2: 'media/slides/sl_d2_s01.webp', 3: 'media/slides/sl_d3_s01.webp' };
+function renderVersionTabs(activeId) {
+    const wrap = $('version-tabs');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    CONFIG.versions.forEach((v) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'version-tab' + (v.id === activeId ? ' is-active' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', v.id === activeId ? 'true' : 'false');
+        btn.innerHTML = `${v.id.toUpperCase()} <small>${v.title}</small>`;
+        btn.addEventListener('click', () => selectVersion(v.id));
+        wrap.appendChild(btn);
+    });
+}
+window.selectVersion = function (versionId) { renderDecks(versionId); };
 function renderDecks(versionId) {
     const version = CONFIG.versions.find((v) => v.id === versionId);
     const grid = $('decks-grid');
     if (!version || !grid) return;
     currentVersion = versionId;
+    renderVersionTabs(versionId);
     grid.innerHTML = '';
     for (let i = 1; i <= version.decks; i++) {
         const card = document.createElement('div');
         card.className = 'deck-card';
         card.innerHTML = `
-      <div class="deck-header"><span class="deck-version">${versionId.toUpperCase()}</span><span class="deck-title">Deck ${i} — ${version.title}</span></div>
-      <p class="deck-desc">${version.desc}</p>
-      <div class="deck-actions">
-        <button class="btn-version-action btn-visualizar" onclick="loadDeck('${versionId}',${i})">👁️ Visualizar</button>
-        <button class="btn-version-action btn-drive" onclick="openDrive('${versionId}',${i})">🌐 Drive</button>
-        <button class="btn-version-action btn-pptx" onclick="downloadPPTX('${versionId}',${i})">📄 PPTX</button>
-        <button class="btn-version-action btn-pdf" onclick="downloadPDF('${versionId}',${i})">📥 PDF</button>
+      <button type="button" class="deck-thumb" onclick="loadDeck('${versionId}',${i})" aria-label="Abrir Deck ${i} — ${version.title} em HTML">
+        <img src="${DECK_THUMBS[i]}" alt="Slide de abertura do Deck ${i}" loading="lazy" />
+      </button>
+      <div class="deck-body">
+        <div class="deck-header"><span class="deck-version">${versionId.toUpperCase()}</span><span class="deck-title">Deck ${i} — ${version.title}</span></div>
+        <p class="deck-desc">${version.desc}</p>
+        <p class="deck-meta">6 slides · HTML interativo, PPTX e PDF</p>
+        <div class="deck-actions">
+          <button class="btn-version-action btn-visualizar" onclick="loadDeck('${versionId}',${i})">👁️ Visualizar</button>
+          <button class="btn-version-action btn-drive" onclick="openDrive('${versionId}',${i})">🌐 Drive</button>
+          <button class="btn-version-action btn-pptx" onclick="downloadPPTX('${versionId}',${i})">📄 PPTX</button>
+          <button class="btn-version-action btn-pdf" onclick="downloadPDF('${versionId}',${i})">📥 PDF</button>
+        </div>
       </div>`;
         grid.appendChild(card);
     }
@@ -404,7 +428,7 @@ function initTooltips() {
     }
 }
 function showTooltip(key) {
-    const article = LEGAL_ARTICLES[key];
+    const article = (typeof window.legalArticle === 'function' ? window.legalArticle(key) : null) || LEGAL_ARTICLES[key];
     const popover = $('tooltip-popover');
     if (!article || !popover) return;
     $('tooltip-article-title').textContent = article.title;
@@ -426,10 +450,9 @@ function hideTooltip() {
 function initApostila() {
     const btn = $('btn-apostila'), section = $('apostila-section');
     if (!btn || !section) return;
-    btn.addEventListener('click', () => {
-        const hidden = section.style.display === 'none' || section.style.display === '';
-        section.style.display = hidden ? 'block' : 'none';
-        if (hidden) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 }
 
@@ -440,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTooltips();
     initApostila();
     renderVersionPanel();
+    renderVersionTabs('v1');
     renderDecks('v1');
     if (!restoreSession()) {
         const num = $('login-number');
