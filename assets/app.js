@@ -15,6 +15,7 @@ const CONFIG = {
         { id: 'v5', title: 'Criativa Sintética Heráldica', desc: 'Liberdade criativa de layout (como na V4), com limitação de texto por slide e rigorosamente ancorada nas cores heráldicas da PMMG (cáqui, carvão, dourado).', tags: ['Layout livre', 'Heráldica', 'Cores PMMG'], status: 'pendente', decks: 3 },
     ],
     driveBaseUrl: 'https://drive.google.com/drive/folders/',
+    driveUrls: {}, // Coordenador: preencha com os links institucionais, ex.: { 'v1-1': 'https://drive.google.com/...' }
     pptxBaseUrl: 'assets/slides/',
     pdfBaseUrl: 'assets/slides/',
     sessionKey: 'didaticaia_v4_session',
@@ -22,7 +23,7 @@ const CONFIG = {
     minNumberLength: 5,
 };
 
-const LEGAL_ARTICLES = {
+const LEGAL_ARTICLES = window.LEGAL_ARTICLES_DB || {
     art9: { title: 'Art. 9º — Código Penal Militar', texto: 'Art. 9º. Considera-se crime militar em tempo de paz o praticado por militar contra militar, ou por civil contra militar, em razão do serviço, ou em lugar sujeito à administração militar, ou ainda o praticado por militar contra civil, quando a conduta estiver relacionada com o serviço militar.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: condenação de CPU por dormir em serviço durante plantão noturno, configurando negligência no dever de vigilância militar.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
     art163: { title: 'Art. 163 — Código Penal Militar', texto: 'Art. 163. Recusar o subordinado, sem motivo justo, cumprir ordem emanada de superior hierárquico: Pena — detenção, de seis meses a dois anos, se a ordem não é relativa ao serviço militar; e reclusão, de dois a quatro anos, se é.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: recusa reiterada de obediência a ordem de serviço em operação de garantia da lei e da ordem.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
     art187: { title: 'Art. 187 — Código Penal Militar', texto: 'Art. 187. Abandonar o militar o posto, a guarda ou a vigilância a que estiver designado: Pena — detenção, de seis meses a dois anos.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: abandono de posto de sentinela em quartel durante turno de noite.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
@@ -343,27 +344,42 @@ function renderDecks(versionId) {
     }
 }
 
+/* Nomes canônicos: deck-01_V1_DPM_CFS2027_EFAS.pptx (padding + maiúsculas) */
+function deckFileName(versionId, deckNum, ext) {
+    const pad = String(deckNum).padStart(2, '0');
+    return `deck-${pad}_${String(versionId).toUpperCase()}_DPM_CFS2027_EFAS.${ext}`;
+}
+function deckHtmlUrl(versionId, deckNum) {
+    const pad = String(deckNum).padStart(2, '0');
+    return `slides-html/${String(versionId).toLowerCase()}/deck-${pad}.html`;
+}
 window.loadDeck = function (versionId, deckNum = 1) {
     renderDecks(versionId);
     const panel = $('version-panel');
     if (panel) panel.classList.remove('active');
-    showToast(`Deck ${deckNum} — Versão ${versionId.toUpperCase()} carregado.`, 'info');
+    window.open(deckHtmlUrl(versionId, deckNum), '_blank', 'noopener');
+    showToast(`Abrindo Deck ${deckNum} — Versão ${versionId.toUpperCase()} (HTML nativo)…`, 'info');
 };
 window.openDrive = function (versionId, deckNum = 1) {
-    window.open(`${CONFIG.driveBaseUrl}didaticaia-${versionId}-deck${deckNum}`, '_blank', 'noopener');
-    showToast('Abrindo Google Drive…', 'info');
+    const configured = (CONFIG.driveUrls || {})[`${versionId}-${deckNum}`];
+    if (configured) { window.open(configured, '_blank', 'noopener'); return; }
+    // Sem pasta institucional configurada: abre o Drive e baixa o PPTX para upload/arrastar
+    window.open('https://drive.google.com/drive/u/0/my-drive', '_blank', 'noopener');
+    downloadFile(`${CONFIG.pptxBaseUrl}${deckFileName(versionId, deckNum, 'pptx')}`, 'PPTX');
+    showToast('Drive aberto e PPTX baixado: arraste o arquivo para a pasta institucional.', 'info');
 };
 function downloadFile(url, label) {
     fetch(url, { method: 'HEAD' })
         .then((res) => {
             if (!res.ok) throw new Error('not-found');
-            window.location.href = url;
+            const a = document.createElement('a');
+            a.href = url; a.download = url.split('/').pop(); document.body.appendChild(a); a.click(); a.remove();
             showToast(`Baixando ${label}…`, 'success');
         })
         .catch(() => showToast(`Arquivo ${label} não encontrado no servidor. Contate a coordenação.`, 'error'));
 }
-window.downloadPPTX = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pptxBaseUrl}deck-${deckNum}_${versionId}_DPM_CFS2027_EFAS.pptx`, 'PPTX'); };
-window.downloadPDF = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pdfBaseUrl}deck-${deckNum}_${versionId}_DPM_CFS2027_EFAS.pdf`, 'PDF'); };
+window.downloadPPTX = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pptxBaseUrl}${deckFileName(versionId, deckNum, 'pptx')}`, 'PPTX'); };
+window.downloadPDF = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pdfBaseUrl}${deckFileName(versionId, deckNum, 'pdf')}`, 'PDF'); };
 window.downloadApostila = function () { showToast('Apostila em breve disponível para download no Google Drive institucional.', 'info'); };
 window.renderDecks = renderDecks;
 
