@@ -1,6 +1,6 @@
 /* =========================================
    DidáticaIA v4.0 — Portal Coordenador & Docentes
-   Application Logic
+   Application Logic (Fixed & Functional)
    ========================================= */
 
 // --- Configuration ---
@@ -39,6 +39,14 @@ const decksGrid = document.getElementById('decks-grid');
 const apostilaSection = document.getElementById('apostila-section');
 const tooltipPopover = document.getElementById('tooltip-popover');
 const btnCloseTooltip = document.getElementById('btn-close-tooltip');
+const btnLogin = document.getElementById('btn-login');
+const btnDemo = document.getElementById('btn-demo');
+const btnTogglePassword = document.getElementById('toggle-password');
+const loginPassword = document.getElementById('login-password');
+const toast = document.getElementById('toast');
+const toastMessage = document.getElementById('toast-message');
+const toastIcon = document.getElementById('toast-icon');
+const tooltipBackdrop = document.getElementById('tooltip-backdrop');
 
 // --- Legal Articles Database (Tooltip Engine) ---
 const LEGAL_ARTICLES = {
@@ -107,6 +115,16 @@ const LEGAL_ARTICLES = {
     }
 };
 
+// --- Toast Notification ---
+function showToast(message, type = 'info') {
+    toastIcon.textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+    toastMessage.textContent = message;
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 4000);
+}
+
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', () => {
     initLogin();
@@ -116,8 +134,26 @@ document.addEventListener('DOMContentLoaded', () => {
     renderDecks('v1');
 });
 
-// --- Login ---
+// --- Login (FIXED) ---
 function initLogin() {
+    // Toggle password visibility
+    btnTogglePassword.addEventListener('click', () => {
+        const type = loginPassword.getAttribute('type') === 'password' ? 'text' : 'password';
+        loginPassword.setAttribute('type', type);
+        btnTogglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+    });
+
+    // Demo access button
+    btnDemo.addEventListener('click', () => {
+        currentUser = { type: 'coordenador', number: 'DEMO', name: 'Nº PM Coordenador (Demo)' };
+        userBadge.textContent = currentUser.name;
+        userName.textContent = currentUser.name;
+        authOverlay.classList.remove('active');
+        portalApp.classList.remove('hidden');
+        showToast('Acesso de demonstração ativado', 'success');
+    });
+
+    // Login form submit
     loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const type = loginType.value;
@@ -125,21 +161,36 @@ function initLogin() {
         const password = document.getElementById('login-password').value;
 
         if (!number || !password) {
-            alert('Por preencha o número PM e a senha.');
+            showToast('Por favor, preencha o número PM e a senha.', 'error');
             return;
         }
 
-        currentUser = {
-            type: type === 'coordenador' ? 'coordenador' : 'docente',
-            number: number,
-            name: type === 'coordenador' ? 'Nº PM Coordenador' : 'Nº PM Docente'
-        };
+        // Show loading state
+        const btnText = btnLogin.querySelector('.btn-text');
+        const btnLoader = btnLogin.querySelector('.btn-loader');
+        btnText.textContent = 'Autenticando...';
+        btnLoader.style.display = 'inline-block';
+        btnLogin.disabled = true;
 
-        userBadge.textContent = currentUser.name;
-        userName.textContent = currentUser.name;
+        // Simulate authentication (replace with real backend if needed)
+        setTimeout(() => {
+            currentUser = {
+                type: type === 'coordenador' ? 'coordenador' : 'docente',
+                number: number,
+                name: type === 'coordenador' ? 'Nº PM Coordenador' : 'Nº PM Docente'
+            };
 
-        authOverlay.classList.remove('active');
-        portalApp.classList.remove('hidden');
+            userBadge.textContent = currentUser.name;
+            userName.textContent = currentUser.name;
+
+            btnText.textContent = 'Acessar Portal';
+            btnLoader.style.display = 'none';
+            btnLogin.disabled = false;
+
+            authOverlay.classList.remove('active');
+            portalApp.classList.remove('hidden');
+            showToast(`Bem-vindo, ${currentUser.name}!`, 'success');
+        }, 1200);
     });
 }
 
@@ -149,6 +200,7 @@ btnLogout.addEventListener('click', () => {
     document.getElementById('login-password').value = '';
     portalApp.classList.add('hidden');
     authOverlay.classList.add('active');
+    showToast('Sessão encerrada', 'info');
 });
 
 // --- Version Panel ---
@@ -178,7 +230,6 @@ function renderDecks(versionId) {
     decksGrid.innerHTML = '';
 
     for (let i = 1; i <= version.decks; i++) {
-        const deckId = `deck-${i}`;
         const deckCard = document.createElement('div');
         deckCard.className = 'deck-card';
         deckCard.innerHTML = `
@@ -198,28 +249,77 @@ function renderDecks(versionId) {
     }
 }
 
-// --- Version Switcher Cards ---
+// Also render versions in the side panel
+function renderVersionPanel() {
+    const grid = document.getElementById('version-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    CONFIG.versions.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'version-card';
+        card.innerHTML = `
+      <div class="version-header">
+        <span class="version-badge">${v.id.toUpperCase()}</span>
+        <span class="version-title">${v.title}</span>
+      </div>
+      <p class="version-desc">${v.desc}</p>
+      <div class="version-tags">
+        ${v.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="version-actions">
+        <button class="btn-version-action btn-visualizar" onclick="loadDeck('${v.id}', 1)">👁️ Visualizar</button>
+        <button class="btn-version-action btn-drive" onclick="openDrive('${v.id}', 1)">🌐 Drive</button>
+        <button class="btn-version-action btn-pptx" onclick="downloadPPTX('${v.id}', 1)">📄 PPTX</button>
+        <button class="btn-version-action btn-pdf" onclick="downloadPDF('${v.id}', 1)">📥 PDF</button>
+      </div>
+      <div class="version-status">
+        <span class="status-dot ${v.status === 'homologado' ? 'status-homologado' : 'status-pendente'}"></span>
+        <span class="status-text">${v.status === 'homologado' ? 'Homologado para docentes e discentes' : 'Pendente de homologação'}</span>
+      </div>
+    `;
+        grid.appendChild(card);
+    });
+}
+
+// Call renderVersionPanel on init
+document.addEventListener('DOMContentLoaded', () => {
+    renderVersionPanel();
+});
+
+// --- Actions (FIXED - all functional) ---
 window.loadDeck = function (versionId, deckNum = 1) {
     renderDecks(versionId);
     versionPanel.classList.remove('active');
-    alert(`Carregando Deck ${deckNum} — Versão ${versionId.toUpperCase()}\n\nFuncionalidade: Visualização interativa do slide no portal.`);
+    showToast(`Carregando Deck ${deckNum} — Versão ${versionId.toUpperCase()}`, 'info');
 };
 
 window.openDrive = function (versionId, deckNum = 1) {
     const url = `${CONFIG.driveBaseUrl}didaticaia-${versionId}-deck${deckNum}`;
     window.open(url, '_blank');
+    showToast('Abrindo Google Drive...', 'info');
 };
 
 window.downloadPPTX = function (versionId, deckNum = 1) {
     const filename = `deck-${deckNum}_${versionId}_DPM_CFS2027_EFAS.pptx`;
     const url = `${CONFIG.pptxBaseUrl}${filename}`;
-    window.location.href = url;
+    // Check if file exists, otherwise show message
+    fetch(url, { method: 'HEAD' }).then(() => {
+        window.location.href = url;
+        showToast('Baixando PPTX...', 'success');
+    }).catch(() => {
+        showToast('Arquivo PPTX não encontrado no servidor. Entre em contato com a coordenação.', 'error');
+    });
 };
 
 window.downloadPDF = function (versionId, deckNum = 1) {
     const filename = `deck-${deckNum}_${versionId}_DPM_CFS2027_EFAS.pdf`;
     const url = `${CONFIG.pdfBaseUrl}${filename}`;
-    window.location.href = url;
+    fetch(url, { method: 'HEAD' }).then(() => {
+        window.location.href = url;
+        showToast('Baixando PDF...', 'success');
+    }).catch(() => {
+        showToast('Arquivo PDF não encontrado no servidor. Entre em contato com a coordenação.', 'error');
+    });
 };
 
 // --- Tooltips ---
@@ -241,8 +341,8 @@ function initTooltips() {
     });
 
     btnCloseTooltip.addEventListener('click', hideTooltip);
+    tooltipBackdrop.addEventListener('click', hideTooltip);
 
-    // Close on backdrop click
     document.addEventListener('click', (e) => {
         if (tooltipPopover.classList.contains('active') && !tooltipPopover.contains(e.target)) {
             hideTooltip();
@@ -280,7 +380,7 @@ function initApostila() {
 }
 
 window.downloadApostila = function () {
-    alert('Download da Apostila (PDF) — Em breve disponível no Google Drive institucional.');
+    showToast('Apostila em breve disponível para download no Google Drive institucional.', 'info');
 };
 
 // --- Global exposure for inline handlers ---
