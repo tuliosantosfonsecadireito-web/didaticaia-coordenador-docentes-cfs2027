@@ -4,12 +4,296 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
-    <title>DidáticaIA v3.0 — Portal Online Coordenador &amp; Docentes (CFS 2027 · EFAS)</title>
-    <script type="module" crossorigin src="./assets/index-o90WBqE7.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-VIsgQIon.css">
-    <meta name="robots" content="noindex, nofollow" />
+    <title>DidáticaIA v4.0 — Portal Coordenador & Docentes (CFS 2027 · EFAS)</title>
+    <link rel="stylesheet" href="assets/style.css" />
   </head>
   <body class="antialiased selection:bg-[#A8925A]/30 selection:text-foreground">
-    <div id="root"></div>
+    <!-- Login / Auth Overlay -->
+    <div id="auth-overlay" class="auth-overlay active">
+      <div class="auth-card">
+        <div class="auth-header">
+          <img src="assets/escudo_pmmg.png" alt="PMMG" class="auth-logo" />
+          <h1>DidáticaIA v4.0</h1>
+          <p class="auth-subtitle">Portal Coordenador & Docentes — CFS 2027 · EFAS / APM-PMMG</p>
+        </div>
+        <div class="auth-body">
+          <form id="login-form" class="login-form">
+            <div class="form-group">
+              <label for="login-type">Tipo de Acesso</label>
+              <select id="login-type" name="login-type" class="form-select">
+                <option value="coordenador">Nº PM Coordenador</option>
+                <option value="docente">Nº PM Docente</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="login-number">Número PM</label>
+              <input type="text" id="login-number" name="login-number" class="form-input" placeholder="Ex: 123.456-7" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Senha</label>
+              <input type="password" id="login-password" name="login-password" class="form-input" placeholder="••••••••" />
+            </div>
+            <button type="submit" class="btn-login">Acessar Portal</button>
+          </form>
+          <div class="auth-footer">
+            <p>DidáticaIA v4.0 — Direito Penal Militar · CFS 2027 · EFAS</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Portal (hidden until login) -->
+    <div id="portal-app" class="portal-app hidden">
+      <!-- Top Navigation -->
+      <header class="portal-header">
+        <div class="header-brand">
+          <img src="assets/escudo_pmmg.png" alt="PMMG" class="brand-logo" />
+          <div class="brand-info">
+            <h2>DidáticaIA v4.0</h2>
+            <span class="user-badge" id="user-badge">Nº PM Coordenador</span>
+          </div>
+        </div>
+        <nav class="header-nav">
+          <button class="btn-icon" id="btn-version-panel" title="Painel de Versões de Slides">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            Versões
+          </button>
+          <button class="btn-icon" id="btn-apostila" title="Apostila & Referências">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Apostila
+          </button>
+          <button class="btn-logout" id="btn-logout">Sair</button>
+        </nav>
+      </header>
+
+      <!-- Version Switcher Panel (Slide-out) -->
+      <div id="version-panel" class="version-panel hidden">
+        <div class="version-panel-header">
+          <h3>Painel de Versões de Slides</h3>
+          <button class="btn-close" id="btn-close-version-panel">×</button>
+        </div>
+        <div class="version-panel-body">
+          <p class="version-panel-desc">Selecione a versão de slides para visualizar, editar ou homologar:</p>
+          <div class="version-grid">
+            <div class="version-card" data-version="v1">
+              <div class="version-header">
+                <span class="version-badge">V1</span>
+                <span class="version-title">Completa Densa</span>
+              </div>
+              <div class="version-desc">Estrutura institucional MIV PMMG (02 Apresentação Padrão Editável 27), cores heráldicas PMMG, sem limite de caracteres por slide, com todas as anotações, comentários e doutrina exaustiva.</div>
+              <div class="version-tags">
+                <span class="tag">MIV PMMG</span>
+                <span class="tag">Densa</span>
+                <span class="tag">Doutrina exaustiva</span>
+              </div>
+              <div class="version-actions">
+                <button class="btn-version-action btn-visualizar" onclick="loadDeck('v1')">👁️ Visualizar</button>
+                <button class="btn-version-action btn-drive" onclick="openDrive('v1')">🌐 Drive</button>
+                <button class="btn-version-action btn-pptx" onclick="downloadPPTX('v1')">📄 PPTX</button>
+                <button class="btn-version-action btn-pdf" onclick="downloadPDF('v1')">📥 PDF</button>
+              </div>
+              <div class="version-status">
+                <span class="status-dot status-homologado"></span>
+                <span class="status-text">Homologado para docentes e discentes</span>
+              </div>
+            </div>
+
+            <div class="version-card" data-version="v2">
+              <div class="version-header">
+                <span class="version-badge">V2</span>
+                <span class="version-title">Intermediária Visual</span>
+              </div>
+              <div class="version-desc">Estrutura MIV PMMG conciliando textos explicativos, esquemas didáticos, ilustrações RUIPM V2 e acompanhamento da Apostila Ilustrada.</div>
+              <div class="version-tags">
+                <span class="tag">MIV PMMG</span>
+                <span class="tag">Visual</span>
+                <span class="tag">RUIPM V2</span>
+              </div>
+              <div class="version-actions">
+                <button class="btn-version-action btn-visualizar" onclick="loadDeck('v2')">👁️ Visualizar</button>
+                <button class="btn-version-action btn-drive" onclick="openDrive('v2')">🌐 Drive</button>
+                <button class="btn-version-action btn-pptx" onclick="downloadPPTX('v2')">📄 PPTX</button>
+                <button class="btn-version-action btn-pdf" onclick="downloadPDF('v2')">📥 PDF</button>
+              </div>
+              <div class="version-status">
+                <span class="status-dot status-homologado"></span>
+                <span class="status-text">Homologado para docentes e discentes</span>
+              </div>
+            </div>
+
+            <div class="version-card" data-version="v3">
+              <div class="version-header">
+                <span class="version-badge">V3</span>
+                <span class="version-title">Sintética por Tópicos</span>
+              </div>
+              <div class="version-desc">Estrutura MIV PMMG focada em tópicos (bullet points) e elementos visuais diretos, apoiada na Apostila Completa.</div>
+              <div class="version-tags">
+                <span class="tag">MIV PMMG</span>
+                <span class="tag">Sintética</span>
+                <span class="tag">Apostila Completa</span>
+              </div>
+              <div class="version-actions">
+                <button class="btn-version-action btn-visualizar" onclick="loadDeck('v3')">👁️ Visualizar</button>
+                <button class="btn-version-action btn-drive" onclick="openDrive('v3')">🌐 Drive</button>
+                <button class="btn-version-action btn-pptx" onclick="downloadPPTX('v3')">📄 PPTX</button>
+                <button class="btn-version-action btn-pdf" onclick="downloadPDF('v3')">📥 PDF</button>
+              </div>
+              <div class="version-status">
+                <span class="status-dot status-homologado"></span>
+                <span class="status-text">Homologado para docentes e discentes</span>
+              </div>
+            </div>
+
+            <div class="version-card" data-version="v4">
+              <div class="version-header">
+                <span class="version-badge">V4</span>
+                <span class="version-title">Criativa Livre</span>
+              </div>
+              <div class="version-desc">Liberdade criativa total de layout (sem as amarras do template padrão MIV), enriquecida com design futurista e elementos gráficos 3D.</div>
+              <div class="version-tags">
+                <span class="tag">Layout livre</span>
+                <span class="tag">Futurista</span>
+                <span class="tag">3D</span>
+              </div>
+              <div class="version-actions">
+                <button class="btn-version-action btn-visualizar" onclick="loadDeck('v4')">👁️ Visualizar</button>
+                <button class="btn-version-action btn-drive" onclick="openDrive('v4')">🌐 Drive</button>
+                <button class="btn-version-action btn-pptx" onclick="downloadPPTX('v4')">📄 PPTX</button>
+                <button class="btn-version-action btn-pdf" onclick="downloadPDF('v4')">📥 PDF</button>
+              </div>
+              <div class="version-status">
+                <span class="status-dot status-pendente"></span>
+                <span class="status-text">Pendente de homologação</span>
+              </div>
+            </div>
+
+            <div class="version-card" data-version="v5">
+              <div class="version-header">
+                <span class="version-badge">V5</span>
+                <span class="version-title">Criativa Sintética Heráldica</span>
+              </div>
+              <div class="version-desc">Liberdade criativa de layout (como na V4), com limitação de texto por slide e rigorosamente ancorada nas cores heráldicas da PMMG (cáqui, carvão, dourado).</div>
+              <div class="version-tags">
+                <span class="tag">Layout livre</span>
+                <span class="tag">Heráldica</span>
+                <span class="tag">Cores PMMG</span>
+              </div>
+              <div class="version-actions">
+                <button class="btn-version-action btn-visualizar" onclick="loadDeck('v5')">👁️ Visualizar</button>
+                <button class="btn-version-action btn-drive" onclick="openDrive('v5')">🌐 Drive</button>
+                <button class="btn-version-action btn-pptx" onclick="downloadPPTX('v5')">📄 PPTX</button>
+                <button class="btn-version-action btn-pdf" onclick="downloadPDF('v5')">📥 PDF</button>
+              </div>
+              <div class="version-status">
+                <span class="status-dot status-pendente"></span>
+                <span class="status-text">Pendente de homologação</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <main class="portal-main">
+        <!-- Hero / Welcome -->
+        <section class="hero-section">
+          <div class="hero-content">
+            <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
+            <p>DidáticaIA v4.0 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
+            <div class="hero-stats">
+              <div class="stat-card">
+                <span class="stat-number">5</span>
+                <span class="stat-label">Versões de Slides</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-number">3</span>
+                <span class="stat-label">Decks por versão</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Integridade validada</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide Decks Grid -->
+        <section class="decks-section">
+          <h2 class="section-title">Decks de Slides Disponíveis</h2>
+          <div class="decks-grid" id="decks-grid">
+            <!-- Decks will be injected here by JS -->
+          </div>
+        </section>
+
+        <!-- Tooltip Engine Demo / Legal Articles -->
+        <section class="tooltip-section" id="tooltip-section">
+          <h2 class="section-title">Motor de Tooltips Normativos & Jurisprudência TJMMG</h2>
+          <p class="section-desc">Passe o mouse sobre os artigos citados para visualizar o texto legal integral, resumo de acórdão do TJMMG e link direto para o Planalto/ALMG.</p>
+          <div class="tooltip-demo">
+            <span class="legal-term" data-article="art9">Art. 9º CPM</span>,
+            <span class="legal-term" data-article="art163">Art. 163 CPM</span>,
+            <span class="legal-term" data-article="art187">Art. 187 CPM</span>,
+            <span class="legal-term" data-article="art203">Art. 203 CPM</span>,
+            <span class="legal-term" data-article="art226">Art. 226 CPM</span>,
+            <span class="legal-term" data-article="art298">Art. 298 CPM</span>,
+            <span class="legal-term" data-article="art305">Art. 305 CPM</span>,
+            <span class="legal-term" data-article="lei13869">Lei 13.869/2019</span>,
+            <span class="legal-term" data-article="cf88">CF/88</span>
+          </div>
+        </section>
+
+        <!-- Apostila & References -->
+        <section class="apostila-section" id="apostila-section" style="display:none;">
+          <h2 class="section-title">Apostila 10x Mais Densa & Referências ABNT NBR 6023</h2>
+          <div class="apostila-content">
+            <div class="apostila-card">
+              <h3>Apostila de Direito Penal Militar — CFS 2027</h3>
+              <p>Incorporação de toda a densidade dos materiais antigos (CFO 2018, Cap Clodoaldo, Cel Gilmar, Coimbra Neves, MTP), expurgando normas revogadas.</p>
+              <button class="btn-apostila-download" onclick="downloadApostila()">📄 Baixar Apostila (PDF)</button>
+            </div>
+            <div class="apostila-card">
+              <h3>Referências Normativas (ABNT NBR 6023)</h3>
+              <ul class="references-list">
+                <li>BRASIL. Código Penal Militar. Decreto-Lei nº 1.001, de 21 de outubro de 1969. Compilado com as alterações da Lei nº 14.688/2023. Disponível em: https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm</li>
+                <li>BRASIL. Constituição da República Federativa do Brasil. Constituição de 1988. Compilada. Disponível em: https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm</li>
+                <li>BRASIL. Lei nº 13.869, de 8 de julho de 2019. Define o crime de abuso de autoridade. Disponível em: http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2019/lei/l13869.htm</li>
+                <li>BRASIL. Lei nº 14.688, de 30 de maio de 2023. Altera o Decreto-Lei nº 1.001/1969 (Código Penal Militar). Disponível em: http://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14688.htm</li>
+                <li>MINAS GERAIS. Lei Estadual nº 14.310, de 28 de junho de 2002. Código de Ética e Disciplina Militar (CEDM). Disponível em: https://www.almg.gov.br/</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Tooltip Popover (hidden by default) -->
+      <div id="tooltip-popover" class="tooltip-popover hidden">
+        <div class="tooltip-content">
+          <div class="tooltip-header">
+            <span class="tooltip-article" id="tooltip-article-title"></span>
+            <button class="btn-close-tooltip" id="btn-close-tooltip">×</button>
+          </div>
+          <div class="tooltip-body">
+            <div class="tooltip-section-item">
+              <h4>Texto Legal Integral</h4>
+              <p id="tooltip-text-legal"></p>
+            </div>
+            <div class="tooltip-section-item">
+              <h4>Legislação de Regência</h4>
+              <p id="tooltip-regencia"></p>
+            </div>
+            <div class="tooltip-section-item">
+              <h4>Jurisprudência TJMMG (Resumo Didático Anonimizado)</h4>
+              <p id="tooltip-jurisprudencia"></p>
+            </div>
+            <div class="tooltip-section-item">
+              <h4>Link Oficial</h4>
+              <a id="tooltip-link-oficial" target="_blank" rel="noopener noreferrer">Acessar no Planalto / ALMG</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="assets/app.js"></script>
   </body>
 </html>
