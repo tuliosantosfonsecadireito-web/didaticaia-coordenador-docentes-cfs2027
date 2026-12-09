@@ -1,7 +1,7 @@
 /* =========================================
    DidáticaIA v4.0 — Portal Coordenador & Docentes
-   Design System: PMMG Heraldic Colors (10x UX/UI)
-   Cáqui: #8B7355 | Carvão: #2C2C2C | Dourado: #C5A059
+   Modern, Responsive, Accessible Design
+   PMMG Heraldic Colors: Cáqui #8B7355 | Carvão #2C2C2C | Dourado #C5A059
    ========================================= */
 
 :root {
@@ -21,6 +21,10 @@
     --text-muted: #8B7355;
     --border-color: #D4C7B3;
     --border-focus: #C5A059;
+    --error-color: #C62828;
+    --error-light: #FFEBEE;
+    --success-color: #2E7D32;
+    --success-light: #E8F5E9;
     --shadow: 0 4px 6px -1px rgba(44, 44, 44, 0.08), 0 2px 4px -1px rgba(44, 44, 44, 0.04);
     --shadow-lg: 0 10px 15px -3px rgba(44, 44, 44, 0.1), 0 4px 6px -2px rgba(44, 44, 44, 0.05);
     --shadow-xl: 0 20px 25px -5px rgba(44, 44, 44, 0.1), 0 10px 10px -5px rgba(44, 44, 44, 0.04);
@@ -51,6 +55,7 @@ body {
     line-height: 1.6;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
 a {
@@ -79,8 +84,15 @@ img {
     display: block !important;
 }
 
-/* ===== Auth Overlay ===== */
-.auth-overlay {
+/* ===== Focus Visible (Accessibility) ===== */
+:focus-visible {
+    outline: 3px solid var(--border-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ===== Login Modal ===== */
+.login-modal {
     position: fixed;
     inset: 0;
     background: var(--gradient-heraldic);
@@ -90,21 +102,36 @@ img {
     z-index: 1000;
     padding: 24px;
     overflow-y: auto;
+    animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.auth-glass {
+.login-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.3);
+    backdrop-filter: blur(4px);
+    z-index: 1;
+}
+
+.login-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-card {
     background: var(--bg-card);
     border-radius: var(--radius-lg);
     padding: 48px 40px;
-    width: 100%;
-    max-width: 440px;
     box-shadow: var(--shadow-xl);
     border: 1px solid var(--border-color);
     position: relative;
     overflow: hidden;
 }
 
-.auth-glass::before {
+.login-card::before {
     content: '';
     position: absolute;
     top: 0;
@@ -114,19 +141,19 @@ img {
     background: var(--gradient-dourado);
 }
 
-.auth-header {
+.login-header {
     text-align: center;
     margin-bottom: 40px;
 }
 
-.auth-logo {
+.login-logo {
     width: 72px;
     height: 72px;
     margin: 0 auto 20px;
     filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
 }
 
-.auth-brand h1 {
+.login-brand h1 {
     color: var(--pmmg-carvao);
     font-size: 2rem;
     font-weight: 800;
@@ -139,7 +166,7 @@ img {
     font-weight: 700;
 }
 
-.auth-subtitle {
+.login-subtitle {
     color: var(--text-secondary);
     font-size: 0.95rem;
     margin-top: 4px;
@@ -186,7 +213,7 @@ img {
     border-radius: var(--radius-sm);
     font-size: 1rem;
     background: #fff;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     color: var(--text-primary);
 }
 
@@ -200,6 +227,10 @@ img {
     box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
 }
 
+.form-input.error {
+    border-color: var(--error-color);
+}
+
 .form-select {
     width: 100%;
     padding: 14px 16px 14px 48px;
@@ -207,7 +238,7 @@ img {
     border-radius: var(--radius-sm);
     font-size: 1rem;
     background: #fff;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     color: var(--text-primary);
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B7355' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
@@ -238,10 +269,17 @@ img {
     color: var(--text-primary);
 }
 
-.form-hint {
+.field-helper {
     font-size: 0.75rem;
     color: var(--text-muted);
     margin-top: 4px;
+}
+
+.field-error {
+    font-size: 0.75rem;
+    color: var(--error-color);
+    margin-top: 4px;
+    min-height: 1.2em;
 }
 
 .form-options {
@@ -269,7 +307,7 @@ img {
     color: var(--pmmg-caki-dark);
     font-weight: 500;
     font-size: 0.875rem;
-    transition: var(--transition);
+    transition: var(--transition-fast);
 }
 
 .forgot-link:hover {
@@ -285,19 +323,24 @@ img {
     font-weight: 700;
     font-size: 1rem;
     margin-top: 8px;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     box-shadow: 0 4px 12px rgba(139, 115, 85, 0.3);
     position: relative;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
 }
 
-.btn-login:hover {
+.btn-login:hover:not(:disabled) {
     background: var(--gradient-caki);
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(139, 115, 85, 0.4);
 }
 
-.btn-login:active {
+.btn-login:active:not(:disabled) {
     transform: translateY(0);
 }
 
@@ -307,14 +350,124 @@ img {
 }
 
 .btn-loader {
-    display: inline-block;
+    display: none;
     width: 16px;
     height: 16px;
+    flex: 0 0 auto;
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
-    margin-left: 8px;
+}
+
+.btn-login.is-loading .btn-loader,
+.btn-demo.is-loading .btn-loader {
+    display: inline-block;
+}
+
+.btn-login.is-loading,
+.btn-demo.is-loading {
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+/* Feedback do login (erro/sucesso/info em português) */
+.login-feedback {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+    border: 2px solid transparent;
+}
+
+.login-feedback--error {
+    background: var(--error-light);
+    color: var(--error-color);
+    border-color: #ffcdd2;
+}
+
+.login-feedback--success {
+    background: var(--success-light);
+    color: var(--success-color);
+    border-color: #c8e6c9;
+}
+
+.login-feedback--info {
+    background: #e3f2fd;
+    color: #1565c0;
+    border-color: #bbdefb;
+}
+
+.form-input[aria-invalid="true"] {
+    border-color: var(--error-color);
+    box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12);
+}
+
+.field-error:empty {
+    display: none;
+}
+
+/* Fechamento automático do modal após autenticação */
+.login-modal.closing {
+    animation: fadeOut 0.32s ease forwards;
+}
+
+.login-modal.closing .login-container {
+    animation: slideDown 0.32s ease forwards;
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes slideDown {
+    to {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+}
+
+@keyframes shake {
+
+    10%,
+    90% {
+        transform: translateX(-1px);
+    }
+
+    20%,
+    80% {
+        transform: translateX(2px);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translateX(-4px);
+    }
+
+    40%,
+    60% {
+        transform: translateX(4px);
+    }
+}
+
+.login-card.shake {
+    animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 @keyframes spin {
@@ -348,23 +501,25 @@ img {
     font-weight: 600;
     font-size: 0.95rem;
     border: 2px solid var(--border-color);
-    transition: var(--transition);
+    transition: var(--transition-fast);
+    width: 100%;
 }
 
 .btn-demo:hover {
     background: var(--pmmg-caki);
     color: #fff;
     border-color: var(--pmmg-caki);
+    transform: translateY(-1px);
 }
 
-.auth-footer {
+.login-footer {
     margin-top: 32px;
     padding-top: 24px;
     border-top: 1px solid var(--border-color);
     text-align: center;
 }
 
-.auth-footer p {
+.login-footer p {
     color: var(--text-secondary);
     font-size: 0.9rem;
     font-weight: 600;
@@ -374,6 +529,41 @@ img {
     color: var(--text-muted);
     font-size: 0.8rem;
     margin-top: 6px;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
 }
 
 /* ===== Portal App ===== */
@@ -423,12 +613,6 @@ img {
     letter-spacing: -0.5px;
 }
 
-.version-badge {
-    color: var(--pmmg-dourado);
-    font-weight: 700;
-    font-size: 0.85rem;
-}
-
 .user-badge {
     display: inline-flex;
     align-items: center;
@@ -460,7 +644,7 @@ img {
     color: var(--text-primary);
     font-size: 0.9rem;
     font-weight: 600;
-    transition: var(--transition);
+    transition: var(--transition-fast);
 }
 
 .nav-btn:hover {
@@ -649,7 +833,7 @@ img {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     border: 2px solid transparent;
 }
 
@@ -966,7 +1150,7 @@ img {
     font-size: 0.9rem;
     font-weight: 700;
     cursor: help;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     position: relative;
 }
 
@@ -1017,18 +1201,6 @@ img {
     position: relative;
     z-index: 2;
     animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 .tooltip-header {
@@ -1086,7 +1258,7 @@ img {
     color: var(--pmmg-caki-dark);
     font-weight: 600;
     text-decoration: underline;
-    transition: var(--transition);
+    transition: var(--transition-fast);
 }
 
 .tooltip-section-item a:hover {
@@ -1138,7 +1310,7 @@ img {
     font-weight: 700;
     font-size: 0.9rem;
     width: 100%;
-    transition: var(--transition);
+    transition: var(--transition-fast);
     box-shadow: 0 4px 12px rgba(139, 115, 85, 0.3);
 }
 
@@ -1185,18 +1357,6 @@ img {
     display: none;
 }
 
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
-
 .toast-icon {
     font-size: 1.25rem;
 }
@@ -1235,7 +1395,7 @@ img {
         padding: 20px 16px;
     }
 
-    .auth-glass {
+    .login-card {
         padding: 32px 24px;
     }
 

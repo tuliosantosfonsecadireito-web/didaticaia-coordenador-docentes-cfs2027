@@ -15,85 +15,99 @@
 </head>
 
 <body>
-  <!-- ===== LOGIN / AUTH OVERLAY ===== -->
-  <div id="auth-overlay" class="auth-overlay active">
-    <div class="auth-glass">
-      <div class="auth-header">
-        <div class="auth-logo">
-          <img src="assets/escudo_pmmg.png" alt="PMMG" />
-        </div>
-        <div class="auth-brand">
-          <h1>DidáticaIA <span class="version-badge">v4.0</span></h1>
-          <p class="auth-subtitle">Portal Coordenador & Docentes — CFS 2027 · EFAS / APM-PMMG</p>
-        </div>
-      </div>
-
-      <form id="login-form" class="login-form">
-        <div class="form-group">
-          <label class="form-label">Tipo de Acesso</label>
-          <select id="login-type" name="login-type" class="form-select">
-            <option value="coordenador">👑 Nº PM Coordenador</option>
-            <option value="docente">👨‍🏫 Nº PM Docente</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Número PM</label>
-          <div class="input-wrapper">
-            <span class="input-icon">🪪</span>
-            <input type="text" id="login-number" name="login-number" class="form-input" placeholder="Ex: 1573419" />
-          </div>
-          <p class="form-hint">Informe apenas os dígitos do seu número PM</p>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Senha de Acesso</label>
-          <div class="input-wrapper">
-            <span class="input-icon">🔒</span>
-            <input type="password" id="login-password" name="login-password" class="form-input"
-              placeholder="••••••••" />
-            <button type="button" class="input-toggle" id="toggle-password"
-              aria-label="Mostrar/ocultar senha">👁️</button>
+  <!-- ===== LOGIN MODAL (CENTRALIZADO) ===== -->
+  <div id="login-modal" class="login-modal active" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <div class="login-backdrop" id="login-backdrop"></div>
+    <div class="login-container">
+      <div class="login-card">
+        <!-- Header -->
+        <div class="login-header">
+          <div class="login-brand">
+            <img src="media/escudo_pmmg.png" alt="PMMG" class="login-logo" />
+            <div class="login-brand-text">
+              <h1 id="login-title">DidáticaIA <span class="version-badge">v4.0</span></h1>
+              <p class="login-subtitle">Portal Coordenador & Docentes — CFS 2027 · EFAS / APM-PMMG</p>
+            </div>
           </div>
         </div>
 
-        <div class="form-options">
-          <label class="checkbox-label">
-            <input type="checkbox" id="remember-me" />
-            <span>Manter conectado</span>
-          </label>
-          <a href="#" class="forgot-link">Esqueci minha senha</a>
+        <!-- Form -->
+        <form id="login-form" class="login-form" novalidate autocomplete="on">
+          <div id="login-feedback" class="login-feedback" role="alert" aria-live="assertive" hidden></div>
+          <div class="form-group">
+            <label for="login-type" class="form-label">Tipo de Acesso</label>
+            <select id="login-type" name="login-type" class="form-select" required>
+              <option value="coordenador">👑 Nº PM Coordenador</option>
+              <option value="docente">👨‍🏫 Nº PM Docente</option>
+            </select>
+            <span class="field-helper">Selecione seu perfil de acesso institucional</span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-number" class="form-label">Número PM</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🪪</span>
+              <input type="text" id="login-number" name="login-number" class="form-input" placeholder="Ex: 1573419"
+                maxlength="11" required aria-required="true" autocomplete="username" inputmode="numeric"
+                aria-describedby="error-number" />
+            </div>
+            <span class="field-helper">Informe apenas os dígitos do seu número PM</span>
+            <span class="field-error" id="error-number" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password" class="form-label">Senha de Acesso</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" name="login-password" class="form-input" placeholder="••••••••"
+                required aria-required="true" autocomplete="current-password" minlength="6"
+                aria-describedby="error-password" />
+              <button type="button" class="input-toggle" id="toggle-password"
+                aria-label="Mostrar/ocultar senha">👁️</button>
+            </div>
+            <span class="field-helper">A senha é obrigatória para acesso ao portal</span>
+            <span class="field-error" id="error-password" aria-live="polite"></span>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-me" />
+              <span>Manter conectado</span>
+            </label>
+            <a href="#" class="forgot-link" id="forgot-link">Esqueci minha senha</a>
+          </div>
+
+          <button type="submit" class="btn-login" id="btn-login">
+            <span class="btn-text">Acessar Portal</span>
+            <span class="btn-loader" aria-hidden="true"></span>
+          </button>
+
+          <div class="login-divider">
+            <span>ou</span>
+          </div>
+
+          <button type="button" class="btn-demo" id="btn-demo">
+            Acessar como Demonstração
+          </button>
+        </form>
+
+        <!-- Footer -->
+        <div class="login-footer">
+          <p>DidáticaIA v4.0 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
+          <p class="auth-version">Sistema de Gestão de Conteúdo Didático Militar</p>
         </div>
-
-        <button type="submit" class="btn-login" id="btn-login">
-          <span class="btn-text">Acessar Portal</span>
-          <span class="btn-loader" style="display:none;"></span>
-        </button>
-
-        <div class="login-divider">
-          <span>ou</span>
-        </div>
-
-        <button type="button" class="btn-demo" id="btn-demo">
-          Acessar como Demonstração
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        <p>DidáticaIA v4.0 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
-        <p class="auth-version">Sistema de Gestão de Conteúdo Didático Militar</p>
       </div>
     </div>
   </div>
 
-  <!-- ===== MAIN PORTAL ===== -->
+  <!-- ===== MAIN PORTAL (HIDDEN UNTIL LOGIN) ===== -->
   <div id="portal-app" class="portal-app hidden">
     <!-- Top Navigation -->
     <header class="portal-header">
       <div class="header-container">
         <div class="header-brand">
           <div class="brand-logo">
-            <img src="assets/escudo_pmmg.png" alt="PMMG" />
+            <img src="media/escudo_pmmg.png" alt="PMMG" />
           </div>
           <div class="brand-info">
             <h2>DidáticaIA <span class="version-badge">v4.0</span></h2>
@@ -140,9 +154,7 @@
       </div>
       <div class="version-panel-body">
         <p class="version-panel-desc">Selecione a versão de slides para visualizar, editar ou homologar:</p>
-        <div class="version-grid" id="version-grid">
-          <!-- Versions injected by JS -->
-        </div>
+        <div class="version-grid" id="version-grid"></div>
       </div>
     </div>
 
@@ -184,9 +196,7 @@
           <h2 class="section-title">Decks de Slides Disponíveis</h2>
           <p class="section-desc">Escolha a versão e o deck para visualizar, baixar ou abrir no Google Drive.</p>
         </div>
-        <div class="decks-grid" id="decks-grid">
-          <!-- Decks injected by JS -->
-        </div>
+        <div class="decks-grid" id="decks-grid"></div>
       </section>
 
       <!-- Tooltip Engine -->
@@ -271,12 +281,13 @@
       </div>
     </div>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="toast hidden">
-      <div class="toast-content">
-        <span class="toast-icon" id="toast-icon">ℹ️</span>
-        <span class="toast-message" id="toast-message"></span>
-      </div>
+  </div>
+
+  <!-- Notification Toast (fora do portal: visível também no login/logout) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <div class="toast-content">
+      <span class="toast-icon" id="toast-icon">ℹ️</span>
+      <span class="toast-message" id="toast-message"></span>
     </div>
   </div>
 
