@@ -19,6 +19,8 @@ const CONFIG = {
     pptxBaseUrl: 'assets/slides/',
     pdfBaseUrl: 'assets/slides/',
     sessionKey: 'didaticaia_v4_session',
+    docVisKey: 'didaticaia_doc_vis_v1',
+    editorDocsKey: 'didaticaia_editor_docs_v1',
     minPasswordLength: 6,
     minNumberLength: 5,
 };
@@ -146,6 +148,7 @@ function enterPortal(user, { remember = false } = {}) {
         portal.classList.add('active');
     }
     document.body.classList.add('is-authenticated');
+    applyProfileUI(user.type);
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     if (location.hash !== '#portal') history.replaceState(null, '', '#portal');
     showToast(`Bem-vindo, ${user.name}! Acesso autorizado.`, 'success');
@@ -214,10 +217,11 @@ function handleLoginSubmit(event) {
         isAuthenticating = false;
         setButtonLoading(btnLogin, false);
         showLoginFeedback('Autenticação realizada com sucesso. Redirecionando…', 'success');
+        const labels = { coordenador: 'Nº PM Coordenador', docente: 'Nº PM Docente', discente: 'Nº PM Discente' };
         enterPortal({
-            type: type === 'coordenador' ? 'coordenador' : 'docente',
+            type: labels[type] ? type : 'docente',
             number,
-            name: type === 'coordenador' ? 'Nº PM Coordenador' : 'Nº PM Docente',
+            name: labels[type] || 'Nº PM Docente',
         }, { remember });
     }, 900);
 }
@@ -456,12 +460,198 @@ function initApostila() {
     });
 }
 
+/* ---------- Plataforma unificada: documentos, editor e fardamento ---------- */
+const UNIFORM_PROMPT = 'Militar da PMMG em serviço operacional, usando colete balístico preto SOBRE camisa de combate (combat shirt) caqui/areia de manga longa, gola alta com zíper frontal curto, painéis laterais pretos sob as axilas, bolso no braço com velcro e insígnia no ombro, calça caqui de combate com bolsos cargo, cinto preto e boné preto com inscrição PMMG. Nunca camisa social, camiseta ou boina sob o colete. Fardamento idêntico ao da foto de referência institucional.';
+const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente' };
+
+function normalizeText(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function defaultVisibility(item) {
+    const folder = item.folder || '', name = item.name || '';
+    const root = (folder || name).slice(0, 2);
+    if (root === '07' || folder.startsWith('07')) return 'coordenador';
+    if (/gabarito/i.test(name)) return 'coordenador';
+    if (/manual do professor|caderno de media|plano de tutoria|guia de nivelamento/i.test(name)) return 'docente';
+    if (/planos de aula/i.test(folder) || /caderno de planos de aula/i.test(name)) return 'docente';
+    if (/prova/i.test(name) && !/proposta/i.test(name)) return 'docente';
+    if (['00', '04', '08', '09'].includes(root)) return 'docente';
+    return 'todos';
+}
+function getVisibility(item) {
+    try { const ov = JSON.parse(localStorage.getItem(CONFIG.docVisKey) || '{}'); if (ov[item.id]) return ov[item.id]; } catch (e) { }
+    return defaultVisibility(item);
+}
+function canAccess(profile, vis) {
+    if (vis === 'todos') return true;
+    if (vis === 'docente') return profile !== 'discente';
+    return profile === 'coordenador';
+}
+function visLabel(vis) { return vis === 'coordenador' ? 'Somente coordenador' : vis === 'docente' ? 'Coordenador + Docente' : 'Todos os perfis'; }
+function visBadgeClass(vis) { return vis === 'coordenador' ? 'doc-badge restricted' : vis === 'docente' ? 'doc-badge teacher' : 'doc-badge'; }
+
+function applyProfileUI(type) {
+    const isCoord = type === 'coordenador';
+    const navEditor = $('nav-editor'), editor = $('editor-section');
+    if (navEditor) navEditor.classList.toggle('hidden', !isCoord);
+    if (editor) editor.classList.toggle('hidden', !isCoord);
+    renderDocuments();
+    if (isCoord) renderEditorSavedList();
+}
+
+function renderDocuments() {
+    const grid = $('docs-grid'); if (!grid) return;
+    const catalog = window.DRIVE_CATALOG || [];
+    const profile = currentUser.type || 'docente';
+    const q = normalizeText(($('doc-search') || {}).value || '');
+    const folderFilter = ($('doc-folder-filter') || {}).value || '';
+    const accessible = catalog.filter((it) => canAccess(profile, getVisibility(it)));
+    const roots = [...new Set(accessible.map((it) => (it.folder || it.name).split('/')[0]))].sort();
+    const sel = $('doc-folder-filter');
+    if (sel && sel.dataset.roots !== roots.join('|')) {
+        sel.dataset.roots = roots.join('|');
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">Todas as pastas</option>' + roots.map((r) => `<option value="${r.replace(/"/g, '"')}">${r}</option>`).join('');
+        sel.value = cur && roots.includes(cur) ? cur : '';
+    }
+    const items = accessible.filter((it) => {
+        const root = (it.folder || it.name).split('/')[0];
+        if (folderFilter && root !== folderFilter) return false;
+        return !q || normalizeText(it.name + ' ' + it.folder).includes(q);
+    });
+    const count = $('doc-count');
+    if (count) count.textContent = `${items.length} documento(s) visível(is) para ${PROFILE_LABELS[profile] || profile} — de ${catalog.length} no catálogo do Drive. Pasta 07 (provas/gabaritos): ${profile === 'coordenador' ? 'visível' : 'oculta'}.`;
+    grid.innerHTML = '';
+    if (!items.length) { grid.innerHTML = '<p class="doc-note">Nenhum documento para este perfil/filtro.</p>'; return; }
+    const isCoord = profile === 'coordenador';
+    items.forEach((it) => {
+        const vis = getVisibility(it);
+        const card = document.createElement('div'); card.className = 'doc-card';
+        const title = document.createElement('h3'); title.textContent = it.name; card.appendChild(title);
+        const folder = document.createElement('div'); folder.className = 'doc-folder'; folder.textContent = it.folder || 'Raiz do Drive'; card.appendChild(folder);
+        const badge = document.createElement('span'); badge.className = visBadgeClass(vis); badge.textContent = visLabel(vis); card.appendChild(badge);
+        const actions = document.createElement('div'); actions.className = 'doc-actions';
+        const open = document.createElement('a'); open.className = 'btn-version-action btn-visualizar'; open.href = it.url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = it.folderItem ? 'Abrir pasta ↗' : 'Abrir documento ↗'; actions.appendChild(open);
+        card.appendChild(actions);
+        if (isCoord) {
+            const wrap = document.createElement('div');
+            const lab = document.createElement('label'); lab.className = 'form-label'; lab.textContent = 'Visibilidade (coordenador)'; wrap.appendChild(lab);
+            const s = document.createElement('select'); s.className = 'form-select doc-vis-select'; s.setAttribute('aria-label', 'Visibilidade de ' + it.name);
+            [['todos', 'Todos'], ['docente', 'Coord. + Docente'], ['coordenador', 'Só coordenador']].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if (v === vis) o.selected = true; s.appendChild(o); });
+            s.addEventListener('change', () => {
+                try { const ov = JSON.parse(localStorage.getItem(CONFIG.docVisKey) || '{}'); ov[it.id] = s.value; localStorage.setItem(CONFIG.docVisKey, JSON.stringify(ov)); } catch (e) { }
+                showToast(`Visibilidade de "${it.name}" alterada para ${visLabel(s.value)}.`, 'success'); renderDocuments();
+            });
+            wrap.appendChild(s); card.appendChild(wrap);
+        }
+        grid.appendChild(card);
+    });
+}
+function initDocuments() {
+    const search = $('doc-search'), filter = $('doc-folder-filter');
+    if (search) search.addEventListener('input', renderDocuments);
+    if (filter) filter.addEventListener('change', renderDocuments);
+}
+
+/* ---------- Editor do Coordenador ---------- */
+function editorTemplate(kind) {
+    const head = 'POLÍCIA MILITAR DE MINAS GERAIS\nEscola de Formação de Sargentos (EFAS) / APM-PMMG\nDireito Penal Militar — CFS 2027\nCoordenação do Componente Curricular\n\n';
+    const uniform = '\n\n[INSTRUÇÃO DE IMAGENS — FARDAMENTO SOB O COLETE]\nEm todas as imagens/slides com militares usando colete, aplicar: camisa de combate caqui de manga longa, gola alta com zíper frontal, painéis laterais pretos, bolso no braço com velcro/insígnia, calça caqui de combate, cinto preto e boné preto PMMG sob o colete. Vedado camisa social, camiseta ou boina sob o colete. Prompt completo na seção Fardamento.\n';
+    const T = {
+        'pcc': { title: 'PCC — Direito Penal Militar — CFS 2027', folder: '06 — Produção DPM CFS 2027/01 — Planejamento Curricular (PCC, Matriz Bloom e Tutoria)', vis: 'todos', body: head + 'PROGRAMA DE COMPONENTE CURRICULAR\n\n1. Identificação: componente, carga horária (30 h/a), turma e coordenação.\n2. Ementa e objetivos (perfil profissiográfico do sargento PMMG).\n3. Conteúdo programático por unidade (Unidade I — PA-01 a PA-05; Unidade II — PA-06 a PA-17).\n4. Metodologia, avaliação (proposta de prova/trabalho) e referências ABNT NBR 6023.\n5. Matriz de alinhamento construtivo (Bloom × perfil × PA).\n' + uniform },
+        'plano-aula': { title: 'Plano de Aula PA-__ — DPM CFS 2027 (notas do docente)', folder: '06 — Produção DPM CFS 2027/02 — Planos de Aula (PA-01 a PA-17)', vis: 'docente', body: head + 'PLANO DE AULA PA-__ (NOTAS DE AULA DO DOCENTE — não exibir ao discente)\n\nTema, objetivos, sequência didática, mediação, exemplos operacionais, atividade e avaliação formativa.\nRoteiro de fala do docente, armadilhas conceituais e fechamento.\n' + uniform },
+        'proposta-prova': { title: 'Proposta de Prova — Modelo EFAS — DPM CFS 2027', folder: '01 — Normas e modelos institucionais', vis: 'todos', body: head + 'PROPOSTA DE PROVA (modelo — visível ao discente; a prova aplicada fica na pasta 07)\n\nInstruções, distribuição por dificuldade (IEPM 008), questões e critérios.\n' },
+        'prova': { title: 'Prova — DPM CFS 2027 (RESTRITA — pasta 07)', folder: '07 — Avaliações e gabaritos restritos', vis: 'coordenador', body: head + 'PROVA / GABARITO — DOCUMENTO RESTRITO (somente coordenador)\n\nNão compartilhar com docentes/discentes. Gravar somente na pasta 07 do Drive.\n\nQuestões, gabarito comentado e ata de análise de recursos.\n' },
+        'proposta-trabalho': { title: 'Proposta de Trabalho Acadêmico — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/06 — Aprendizagem Ativa (Casos, Simulado e Trabalho Acadêmico)', vis: 'todos', body: head + 'PROPOSTA DE TRABALHO ACADÊMICO\n\nTema, formato, prazos, critérios e guia de apresentação para discentes.\n' + uniform },
+        'estudo-dirigido': { title: 'Estudo Dirigido — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/03 — Apostila, Estudo Dirigido e Manual do Professor', vis: 'todos', body: head + 'ESTUDO DIRIGIDO\n\nQuestões orientadoras, quadros comparativos, súmulas e árvores de bolso.\n' + uniform },
+        'manual-professor': { title: 'Manual do Professor — Mediação Pedagógica — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/03 — Apostila, Estudo Dirigido e Manual do Professor', vis: 'docente', body: head + 'MANUAL DO PROFESSOR / CADERNO DE MEDIAÇÃO (notas do docente — não exibir ao discente)\n\nOrientações de mediação por PA, respostas esperadas, gestão de turma e avaliação.\n' + uniform },
+        'blank': { title: 'Novo documento — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/01 — Planejamento Curricular (PCC, Matriz Bloom e Tutoria)', vis: 'todos', body: head },
+    };
+    return T[kind] || T.blank;
+}
+function loadEditorTemplate() {
+    const kind = ($('editor-template') || {}).value || 'blank';
+    const t = editorTemplate(kind);
+    if ($('editor-title')) $('editor-title').value = t.title;
+    if ($('editor-folder')) $('editor-folder').value = t.folder;
+    if ($('editor-visibility')) $('editor-visibility').value = t.vis;
+    if ($('editor-content')) $('editor-content').value = t.body;
+    editorFeedback('Modelo carregado. Adapte o conteúdo e salve/exporte.');
+}
+function editorFeedback(msg) { const el = $('editor-feedback'); if (el) el.textContent = msg || ''; }
+function getEditorDocs() { try { return JSON.parse(localStorage.getItem(CONFIG.editorDocsKey) || '[]'); } catch (e) { return []; } }
+function setEditorDocs(docs) { try { localStorage.setItem(CONFIG.editorDocsKey, JSON.stringify(docs)); } catch (e) { } }
+function saveEditorDoc() {
+    const title = (($('editor-title') || {}).value || '').trim();
+    const content = ($('editor-content') || {}).value || '';
+    if (!title) { editorFeedback('Informe o título do documento.'); return; }
+    const docs = getEditorDocs();
+    docs.unshift({ id: 'doc-' + Date.now(), title, folder: ($('editor-folder') || {}).value || '', visibility: ($('editor-visibility') || {}).value || 'todos', content, updatedAt: new Date().toISOString() });
+    setEditorDocs(docs); renderEditorSavedList();
+    editorFeedback(`Versão salva: "${title}". Exporte (.doc/.md) e arraste para a pasta de destino no Drive.`);
+    showToast('Documento salvo pelo coordenador.', 'success');
+}
+function renderEditorSavedList() {
+    const list = $('editor-saved-list'); if (!list) return;
+    const docs = getEditorDocs(); list.innerHTML = '';
+    if (!docs.length) { list.innerHTML = '<p class="doc-note">Nenhum documento salvo ainda.</p>'; return; }
+    docs.forEach((d) => {
+        const item = document.createElement('div'); item.className = 'editor-saved-item';
+        const strong = document.createElement('strong'); strong.textContent = d.title; item.appendChild(strong);
+        const meta = document.createElement('div'); meta.className = 'doc-folder'; meta.textContent = `${d.folder} · ${visLabel(d.visibility)}`; item.appendChild(meta);
+        const actions = document.createElement('div'); actions.className = 'doc-actions';
+        const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-version-action ' + cls; b.textContent = label; b.addEventListener('click', fn); actions.appendChild(b); };
+        mk('Abrir p/ adaptar', 'btn-visualizar', () => { $('editor-title').value = d.title; $('editor-folder').value = d.folder; $('editor-visibility').value = d.visibility; $('editor-content').value = d.content; editorFeedback('Documento carregado para adaptação.'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        mk('Exportar .doc', 'btn-drive', () => exportEditorDoc(d, 'doc'));
+        mk('Excluir', 'btn-pdf', () => { setEditorDocs(getEditorDocs().filter((x) => x.id !== d.id)); renderEditorSavedList(); });
+        item.appendChild(actions); list.appendChild(item);
+    });
+}
+function escapeHtml(s) { return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>'); }
+function downloadBlob(content, filename, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function exportEditorDoc(doc, format) {
+    const title = doc.title || 'documento', content = doc.content || '';
+    const safe = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'documento';
+    if (format === 'md') { downloadBlob(`# ${title}\n\nPasta: ${doc.folder}\nVisibilidade: ${visLabel(doc.visibility)}\n\n${content}`, safe + '.md', 'text/markdown;charset=utf-8'); return; }
+    const paras = content.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
+    downloadBlob(`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title></head><body><h1>${escapeHtml(title)}</h1>${paras}</body></html>`, safe + '.doc', 'application/msword;charset=utf-8');
+}
+function printEditorDoc() {
+    const title = ($('editor-title') || {}).value || 'Documento', content = ($('editor-content') || {}).value || '';
+    const w = window.open('', '_blank'); if (!w) { showToast('Permita pop-ups para imprimir/PDF.', 'error'); return; }
+    w.document.write(`<html><head><title>${escapeHtml(title)}</title><style>body{font-family:Georgia,serif;margin:40px;line-height:1.6}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>${escapeHtml(title)}</h1><pre>${escapeHtml(content)}</pre></body></html>`);
+    w.document.close(); w.focus(); w.print();
+}
+function initEditor() {
+    const tpl = $('editor-template'); if (tpl) tpl.addEventListener('change', loadEditorTemplate);
+    const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+    bind('btn-editor-new', loadEditorTemplate);
+    bind('btn-editor-save', saveEditorDoc);
+    bind('btn-editor-doc', () => exportEditorDoc({ title: ($('editor-title') || {}).value, folder: ($('editor-folder') || {}).value, visibility: ($('editor-visibility') || {}).value, content: ($('editor-content') || {}).value }, 'doc'));
+    bind('btn-editor-md', () => exportEditorDoc({ title: ($('editor-title') || {}).value, folder: ($('editor-folder') || {}).value, visibility: ($('editor-visibility') || {}).value, content: ($('editor-content') || {}).value }, 'md'));
+    bind('btn-editor-print', printEditorDoc);
+    if ($('editor-content') && !$('editor-content').value) loadEditorTemplate();
+    renderEditorSavedList();
+}
+function initUniform() {
+    const btn = $('btn-copy-uniform-prompt'); if (!btn) return;
+    btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(UNIFORM_PROMPT); showToast('Prompt de fardamento copiado. Use em toda nova imagem/slide.', 'success'); }
+        catch (e) { showToast('Copie manualmente: ' + UNIFORM_PROMPT, 'info'); }
+    });
+}
+
 /* ---------- Inicialização ---------- */
 document.addEventListener('DOMContentLoaded', () => {
     initLogin();
     initVersionPanel();
     initTooltips();
     initApostila();
+    initDocuments();
+    initEditor();
+    initUniform();
     renderVersionPanel();
     renderVersionTabs('v1');
     renderDecks('v1');

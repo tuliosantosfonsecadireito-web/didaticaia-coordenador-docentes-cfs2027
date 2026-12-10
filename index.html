@@ -5,13 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="media/escudo_pmmg.png" />
-  <title>DidáticaIA v4.1 — Portal Coordenador & Docentes (CFS 2027 · EFAS)</title>
+  <title>DidáticaIA — Plataforma do Componente Curricular DPM (CFS 2027 · EFAS)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=4.3" />
+  <link rel="stylesheet" href="assets/style.css?v=5.0" />
+  <link rel="stylesheet" href="assets/plataforma.css?v=5.0" />
 </head>
 
 <body>
@@ -28,8 +29,9 @@
             <div class="login-brand">
               <img src="media/escudo_pmmg.png" alt="PMMG" class="login-logo" />
               <div class="login-brand-text">
-                <h1 id="login-title">DidáticaIA <span class="version-badge">v4.1</span></h1>
-                <p class="login-subtitle">Portal Coordenador & Docentes — CFS 2027 · EFAS / APM-PMMG</p>
+                <h1 id="login-title">DidáticaIA <span class="version-badge">Plataforma</span></h1>
+                <p class="login-subtitle">Plataforma única do componente — Coordenador · Docente · Discente — CFS 2027 ·
+                  EFAS / APM-PMMG</p>
               </div>
             </div>
           </div>
@@ -41,6 +43,7 @@
               <select id="login-type" name="login-type" class="form-select" required>
                 <option value="coordenador">👑 Nº PM Coordenador</option>
                 <option value="docente">👨‍🏫 Nº PM Docente</option>
+                <option value="discente">🎓 Nº PM Discente</option>
               </select>
               <span class="field-helper">Selecione seu perfil de acesso institucional</span>
             </div>
@@ -117,6 +120,9 @@
         </div>
 
         <nav class="header-nav" aria-label="Navegação do portal">
+          <a class="nav-link" href="#documentos">Documentos</a>
+          <a class="nav-link hidden" href="#editor-section" id="nav-editor">Editor do Coordenador</a>
+          <a class="nav-link" href="#fardamento">Fardamento</a>
           <a class="nav-link" href="#decks">Slides</a>
           <a class="nav-link" href="#galeria">Galeria</a>
           <a class="nav-link" href="#animacoes">Animações</a>
@@ -158,8 +164,10 @@
             </div>
             <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
             <p class="hero-subtitle">DidáticaIA v4.1 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
-            <p class="hero-note">Cinco versões de slides, decks em HTML com tooltips normativos em todas as citações,
-              PPTX e PDF prontos para aula. Escolha a versão e abra o conteúdo.</p>
+            <p class="hero-note">Todos os documentos de planejamento do componente (Drive institucional), slides,
+              apostila e o editor do coordenador em um só lugar. O acesso varia por perfil: a pasta <strong>07 —
+                Avaliações e gabaritos restritos</strong> aparece somente para o coordenador; o discente não vê notas de
+              aula dos docentes nem provas (apenas propostas).</p>
             <div class="hero-ctas">
               <a class="btn-hero-primary" href="#decks">Ver decks de slides</a>
               <a class="btn-hero-ghost" href="#animacoes">Animações didáticas</a>
@@ -195,6 +203,206 @@
         </div>
         <div class="version-tabs" id="version-tabs" role="tablist" aria-label="Versões de slides"></div>
         <div class="decks-grid" id="decks-grid"></div>
+      </section>
+
+      <!-- Documentos de planejamento (Drive institucional) -->
+      <section class="section-block" id="documentos">
+        <div class="section-header">
+          <h2 class="section-title">Documentos de Planejamento — Drive Institucional</h2>
+          <p class="section-desc">Catálogo completo do Drive do componente (pastas 00–09), filtrado pelo seu perfil de
+            acesso. A pasta <strong>07 — Avaliações e gabaritos restritos</strong> (provas e gabaritos) é visível
+            <strong>somente no login de coordenador</strong>. O discente acessa os documentos de planejamento e as
+            <em>propostas</em> de prova/trabalho, mas não as notas de aula dos docentes nem as provas.</p>
+        </div>
+        <div class="doc-matrix" aria-label="Matriz de acesso por perfil">
+          <table>
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Coordenador</th>
+                <th>Docente</th>
+                <th>Discente</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Planejamento (PCC, matriz, apostila, slides, propostas de prova/trabalho, referências)</td>
+                <td>✅</td>
+                <td>✅</td>
+                <td>✅</td>
+              </tr>
+              <tr>
+                <td>Notas de aula dos docentes (planos de aula detalhados, Manual do Professor, tutoria)</td>
+                <td>✅</td>
+                <td>✅</td>
+                <td>🚫</td>
+              </tr>
+              <tr>
+                <td>Pasta 07 — provas e gabaritos restritos</td>
+                <td>✅</td>
+                <td>🚫</td>
+                <td>🚫</td>
+              </tr>
+              <tr>
+                <td>Produzir / adaptar documentos no editor</td>
+                <td>✅</td>
+                <td>🚫</td>
+                <td>🚫</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="doc-toolbar">
+          <input type="search" id="doc-search" class="form-input"
+            placeholder="Buscar documento (ex.: PCC, proposta de prova, plano de aula)…"
+            aria-label="Buscar documento" />
+          <select id="doc-folder-filter" class="form-select" aria-label="Filtrar por pasta"></select>
+          <a class="btn-hero-ghost" href="https://drive.google.com/drive/folders/1OXC1ZuQwcDvdugkUxAAm9-syYFvfgbvQ"
+            target="_blank" rel="noopener">Abrir Drive raiz ↗</a>
+        </div>
+        <p class="doc-count" id="doc-count" role="status"></p>
+        <div class="docs-grid" id="docs-grid"></div>
+        <p class="doc-note">A proteção definitiva é a permissão de compartilhamento de cada pasta no Google Drive: a
+          pasta 07 não deve ser compartilhada com docentes/discentes. O coordenador pode alterar a visibilidade de um
+          documento no cartão (somente neste navegador) e editar o arquivo direto no Google Docs/Drive pelo link.</p>
+      </section>
+
+      <!-- Editor / produção de documentos (somente coordenador) -->
+      <section class="section-block hidden" id="editor-section">
+        <div class="section-header">
+          <h2 class="section-title">Editor do Coordenador — Produzir e Adaptar Documentos</h2>
+          <p class="section-desc">Área exclusiva do coordenador: escolha um modelo institucional, adapte o conteúdo,
+            salve versões e exporte (.doc/.md/.txt ou imprimir/PDF). Para gravar no Drive, exporte e arraste o arquivo
+            para a pasta de destino — ou abra o documento no Google Docs pelo catálogo acima e edite lá. Documentos da
+            pasta 07 (provas/gabaritos) só existem nesta área.</p>
+        </div>
+        <div class="editor-grid">
+          <div class="editor-form">
+            <label class="form-label" for="editor-template">Modelo</label>
+            <select id="editor-template" class="form-select">
+              <option value="pcc">Programa de Componente Curricular (PCC)</option>
+              <option value="plano-aula">Plano de Aula — PA (notas de aula do docente)</option>
+              <option value="proposta-prova">Proposta de Prova (modelo EFAS — visível ao discente)</option>
+              <option value="prova">Prova / Gabarito (pasta 07 — só coordenador)</option>
+              <option value="proposta-trabalho">Proposta de Trabalho Acadêmico</option>
+              <option value="estudo-dirigido">Estudo Dirigido</option>
+              <option value="manual-professor">Manual do Professor / Mediação (notas do docente)</option>
+              <option value="blank">Documento em branco</option>
+            </select>
+            <label class="form-label" for="editor-title">Título do documento</label>
+            <input type="text" id="editor-title" class="form-input"
+              placeholder="Ex.: PCC — Direito Penal Militar — CFS 2027 (v. adaptada)" />
+            <label class="form-label" for="editor-folder">Pasta de destino no Drive</label>
+            <select id="editor-folder" class="form-select">
+              <option>01 — Normas e modelos institucionais</option>
+              <option>02 — Materiais originais DPM 2026</option>
+              <option>03 — Referências jurídicas e pedagógicas</option>
+              <option>04 — IA para Educadores e DidáticaIA</option>
+              <option>05 — Exemplos de outros componentes</option>
+              <option selected>06 — Produção DPM CFS 2027/01 — Planejamento Curricular (PCC, Matriz Bloom e Tutoria)
+              </option>
+              <option>06 — Produção DPM CFS 2027/02 — Planos de Aula (PA-01 a PA-17)</option>
+              <option>06 — Produção DPM CFS 2027/03 — Apostila, Estudo Dirigido e Manual do Professor</option>
+              <option>06 — Produção DPM CFS 2027/04 — Apresentações e Slides Ilustrados (Unidades I, II e Seminários)
+              </option>
+              <option>06 — Produção DPM CFS 2027/06 — Aprendizagem Ativa (Casos, Simulado e Trabalho Acadêmico)</option>
+              <option>07 — Avaliações e gabaritos restritos</option>
+              <option>08 — Auditoria e controle de versões</option>
+              <option>09 — Backups e exportações</option>
+            </select>
+            <label class="form-label" for="editor-visibility">Visibilidade</label>
+            <select id="editor-visibility" class="form-select">
+              <option value="todos">Todos (coordenador, docente e discente)</option>
+              <option value="docente">Coordenador + Docentes (sem discente)</option>
+              <option value="coordenador">Somente coordenador (provas/gabaritos)</option>
+            </select>
+            <div class="editor-actions">
+              <button type="button" class="btn-version-action btn-visualizar" id="btn-editor-new">Novo / modelo</button>
+              <button type="button" class="btn-version-action btn-pptx" id="btn-editor-save">Salvar versão</button>
+              <button type="button" class="btn-version-action btn-drive" id="btn-editor-doc">Exportar .doc</button>
+              <button type="button" class="btn-version-action btn-pdf" id="btn-editor-md">Exportar .md</button>
+              <button type="button" class="btn-version-action btn-visualizar" id="btn-editor-print">Imprimir /
+                PDF</button>
+            </div>
+            <p class="doc-note" id="editor-feedback" role="status"></p>
+            <h3 class="editor-subtitle">Documentos salvos neste navegador</h3>
+            <div id="editor-saved-list" class="editor-saved-list"></div>
+          </div>
+          <div class="editor-body-wrap">
+            <label class="form-label" for="editor-content">Conteúdo (adaptável)</label>
+            <textarea id="editor-content" class="editor-content" rows="24" spellcheck="true"></textarea>
+            <p class="doc-note">Ao produzir slides/imagens neste editor, aplique a <a href="#fardamento">instrução de
+                fardamento sob o colete</a>: militares sempre com a camisa de combate da foto de referência sob o
+              colete.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instrução permanente de fardamento -->
+      <section class="section-block" id="fardamento">
+        <div class="section-header">
+          <h2 class="section-title">Fardamento sob o Colete — Instrução Permanente</h2>
+          <p class="section-desc">Em <strong>todas</strong> as imagens e slides desta plataforma — e em todas as
+            próximas produções — o militar em uso de colete deve estar com o fardamento da foto de referência
+            <strong>sob o colete</strong>: camisa de combate caqui de manga longa, gola alta com zíper frontal, painéis
+            laterais pretos sob as axilas, bolsos nos braços com velcro/insígnia, calça caqui de combate, cinto preto e
+            boné preto PMMG. É vedado camisa comum de gola social, camiseta ou boina quando o colete estiver em uso na
+            imagem de referência operacional.</p>
+        </div>
+        <div class="uniform-grid">
+          <div class="uniform-card">
+            <h3>Especificação (foto de referência)</h3>
+            <ul>
+              <li>Camisa de combate (combat shirt) caqui/areia, manga longa, gola alta com zíper curto frontal;</li>
+              <li>Painéis laterais pretos (axilas/laterais do tronco) sob o colete;</li>
+              <li>Bolso funcional no braço com velcro e insígnia/bandeira no ombro;</li>
+              <li>Calça caqui de combate com bolsos cargo, cinto preto;</li>
+              <li>Boné preto com inscrição PMMG (não boina nas cenas operacionais com colete);</li>
+              <li>Colete balístico preto por cima da camisa de combate — nunca sobre camisa social/camiseta.</li>
+            </ul>
+            <button type="button" class="btn-version-action btn-drive" id="btn-copy-uniform-prompt">Copiar prompt de
+              imagem com o fardamento</button>
+          </div>
+          <div class="uniform-card">
+            <h3>Auditoria das imagens atuais</h3>
+            <p>Verificação visual das imagens principais: capa, competência (viatura) e sargento multiplicador usam
+              camisa comum caqui e boina sob o colete — <strong>fora da especificação</strong>. Todas as imagens com
+              militares e os slides ilustrados devem ser regenerados com o prompt abaixo antes de nova homologação.</p>
+            <table class="uniform-audit">
+              <thead>
+                <tr>
+                  <th>Imagem</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>01_capa_dpm_cfs2027</td>
+                  <td>⚠️ A regenerar — camisa comum + boina</td>
+                </tr>
+                <tr>
+                  <td>02_competencia_jm_art9_cpm</td>
+                  <td>⚠️ A regenerar — camisa comum + boina</td>
+                </tr>
+                <tr>
+                  <td>03–09 (temas)</td>
+                  <td>⚠️ A regenerar — conferir camisa de combate</td>
+                </tr>
+                <tr>
+                  <td>10_sargento_multiplicador_simbolos</td>
+                  <td>⚠️ A regenerar — camisa comum + boina</td>
+                </tr>
+                <tr>
+                  <td>Slides ilustrados (media/slides)</td>
+                  <td>⚠️ A regenerar com os decks PPTX</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="doc-note">Texto normativo completo: <code>INSTRUCAO-FARDAMENTO.md</code> na raiz desta plataforma.
+              Toda nova produção (imagem, slide, capa) deve anexar o prompt abaixo e passar pelo checklist antes da
+              publicação.</p>
+          </div>
+        </div>
       </section>
 
       <!-- Galeria visual dos slides -->
@@ -413,7 +621,7 @@
             <span>Direito Penal Militar · CFS 2027 · EFAS/APM-PMMG</span>
           </div>
         </div>
-        <p>Portal do Coordenador & Docentes — uso institucional.</p>
+        <p>Plataforma do componente curricular — Coordenador · Docente · Discente — uso institucional.</p>
       </div>
     </footer>
 
@@ -456,8 +664,9 @@
     </div>
   </div>
 
-  <script src="assets/tooltips.js?v=4.3"></script>
-  <script src="assets/app.js?v=4.3"></script>
+  <script src="assets/tooltips.js?v=5.0"></script>
+  <script src="assets/drive-catalog.js?v=5.0"></script>
+  <script src="assets/app.js?v=5.0"></script>
 </body>
 
 </html>
