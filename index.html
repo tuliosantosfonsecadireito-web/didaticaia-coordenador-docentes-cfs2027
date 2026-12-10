@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5.0" />
-  <link rel="stylesheet" href="assets/plataforma.css?v=5.0" />
+  <link rel="stylesheet" href="assets/style.css?v=6.0" />
+  <link rel="stylesheet" href="assets/plataforma.css?v=6.0" />
 </head>
 
 <body>
@@ -114,13 +114,14 @@
             <img src="media/escudo_pmmg.png" alt="PMMG" />
           </div>
           <div class="brand-info">
-            <h2>DidáticaIA <span class="version-badge">v4.1</span></h2>
+            <h2>DidáticaIA <span class="version-badge">v6.0</span></h2>
             <span class="user-badge" id="user-badge">Nº PM Coordenador</span>
           </div>
         </div>
 
         <nav class="header-nav" aria-label="Navegação do portal">
           <a class="nav-link" href="#documentos">Documentos</a>
+          <a class="nav-link" href="#fichas">Fichas & Questões</a>
           <a class="nav-link hidden" href="#editor-section" id="nav-editor">Editor do Coordenador</a>
           <a class="nav-link" href="#fardamento">Fardamento</a>
           <a class="nav-link" href="#decks">Slides</a>
@@ -163,14 +164,17 @@
               <span class="badge">● 0 Vazamentos</span>
             </div>
             <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
-            <p class="hero-subtitle">DidáticaIA v4.1 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
-            <p class="hero-note">Todos os documentos de planejamento do componente (Drive institucional), slides,
-              apostila e o editor do coordenador em um só lugar. O acesso varia por perfil: a pasta <strong>07 —
-                Avaliações e gabaritos restritos</strong> aparece somente para o coordenador; o discente não vê notas de
-              aula dos docentes nem provas (apenas propostas).</p>
+            <p class="hero-subtitle">DidáticaIA v6.0 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
+            </p>
+            <p class="hero-note">Edição principal <strong>CFS 2027</strong> (PCC 30 h/a, 17 planos) e <strong>acervo CFS
+                2026</strong>
+              identificado pela origem. Todos os documentos de planejamento do componente (Drive institucional), slides,
+              apostila, fichas por artigo com questões de feedback imediato e o editor do coordenador em um só lugar.
+              O acesso varia por perfil: a pasta <strong>07 — Avaliações e gabaritos restritos</strong> aparece somente
+              para o coordenador; o discente não vê notas de aula dos docentes nem provas (apenas propostas).</p>
             <div class="hero-ctas">
-              <a class="btn-hero-primary" href="#decks">Ver decks de slides</a>
-              <a class="btn-hero-ghost" href="#animacoes">Animações didáticas</a>
+              <a class="btn-hero-primary" href="#fichas">Estudar por artigo</a>
+              <a class="btn-hero-ghost" href="#documentos">Documentos do Drive</a>
             </div>
             <div class="hero-stats">
               <div class="stat-card">
@@ -212,7 +216,8 @@
           <p class="section-desc">Catálogo completo do Drive do componente (pastas 00–09), filtrado pelo seu perfil de
             acesso. A pasta <strong>07 — Avaliações e gabaritos restritos</strong> (provas e gabaritos) é visível
             <strong>somente no login de coordenador</strong>. O discente acessa os documentos de planejamento e as
-            <em>propostas</em> de prova/trabalho, mas não as notas de aula dos docentes nem as provas.</p>
+            <em>propostas</em> de prova/trabalho, mas não as notas de aula dos docentes nem as provas.
+          </p>
         </div>
         <div class="doc-matrix" aria-label="Matriz de acesso por perfil">
           <table>
@@ -257,6 +262,12 @@
             placeholder="Buscar documento (ex.: PCC, proposta de prova, plano de aula)…"
             aria-label="Buscar documento" />
           <select id="doc-folder-filter" class="form-select" aria-label="Filtrar por pasta"></select>
+          <select id="doc-edition-filter" class="form-select" aria-label="Filtrar por edição">
+            <option value="">Todas as edições</option>
+            <option value="2027">CFS 2027 (principal)</option>
+            <option value="2026">Acervo CFS 2026</option>
+            <option value="geral">Geral</option>
+          </select>
           <a class="btn-hero-ghost" href="https://drive.google.com/drive/folders/1OXC1ZuQwcDvdugkUxAAm9-syYFvfgbvQ"
             target="_blank" rel="noopener">Abrir Drive raiz ↗</a>
         </div>
@@ -264,7 +275,26 @@
         <div class="docs-grid" id="docs-grid"></div>
         <p class="doc-note">A proteção definitiva é a permissão de compartilhamento de cada pasta no Google Drive: a
           pasta 07 não deve ser compartilhada com docentes/discentes. O coordenador pode alterar a visibilidade de um
-          documento no cartão (somente neste navegador) e editar o arquivo direto no Google Docs/Drive pelo link.</p>
+          documento no cartão (somente neste navegador) e editar o arquivo direto no Google Docs/Drive pelo link.
+          Edição principal: <strong>CFS 2027</strong>; materiais de 2026 aparecem como <strong>acervo</strong>.</p>
+      </section>
+
+      <!-- Fichas por artigo + questões formativas (todos os perfis) -->
+      <section class="section-block" id="fichas">
+        <div class="section-header">
+          <h2 class="section-title">Fichas por Artigo — Comentários, Jurisprudência e Questões</h2>
+          <p class="section-desc">Uma ficha por artigo/dispositivo (texto legal, regência, comentário, jurisprudência,
+            caso prático e trabalhos vinculados do Drive), acessível a coordenador, docentes e discentes. Cada ficha
+            prioritária traz uma questão formativa com <strong>feedback imediato</strong> e fonte oficial —
+            independente das provas da pasta 07, restritas ao coordenador.</p>
+        </div>
+        <div class="doc-toolbar">
+          <input type="search" id="ficha-search" class="form-input"
+            placeholder="Buscar artigo (ex.: 312, deserção, domicílio)…" aria-label="Buscar ficha por artigo" />
+        </div>
+        <p class="doc-count" id="ficha-count" role="status"></p>
+        <div class="fichas-grid" id="fichas-grid"></div>
+        <div class="ficha-detail hidden" id="ficha-detail" aria-live="polite"></div>
       </section>
 
       <!-- Editor / produção de documentos (somente coordenador) -->
@@ -347,7 +377,8 @@
             <strong>sob o colete</strong>: camisa de combate caqui de manga longa, gola alta com zíper frontal, painéis
             laterais pretos sob as axilas, bolsos nos braços com velcro/insígnia, calça caqui de combate, cinto preto e
             boné preto PMMG. É vedado camisa comum de gola social, camiseta ou boina quando o colete estiver em uso na
-            imagem de referência operacional.</p>
+            imagem de referência operacional.
+          </p>
         </div>
         <div class="uniform-grid">
           <div class="uniform-card">
@@ -664,9 +695,10 @@
     </div>
   </div>
 
-  <script src="assets/tooltips.js?v=5.0"></script>
-  <script src="assets/drive-catalog.js?v=5.0"></script>
-  <script src="assets/app.js?v=5.0"></script>
+  <script src="assets/tooltips.js?v=6.0"></script>
+  <script src="assets/drive-catalog.js?v=6.0"></script>
+  <script src="assets/fichas.js?v=6.0"></script>
+  <script src="assets/app.js?v=6.0"></script>
 </body>
 
 </html>

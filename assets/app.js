@@ -487,6 +487,13 @@ function canAccess(profile, vis) {
 }
 function visLabel(vis) { return vis === 'coordenador' ? 'Somente coordenador' : vis === 'docente' ? 'Coordenador + Docente' : 'Todos os perfis'; }
 function visBadgeClass(vis) { return vis === 'coordenador' ? 'doc-badge restricted' : vis === 'docente' ? 'doc-badge teacher' : 'doc-badge'; }
+function editionOf(item) {
+    const s = (item.name || '') + ' ' + (item.folder || '');
+    if (/2026/.test(s)) return '2026';
+    if (/2027/.test(s)) return '2027';
+    return 'geral';
+}
+function editionLabel(ed) { return ed === '2026' ? 'Acervo CFS 2026' : ed === '2027' ? 'CFS 2027' : 'Geral (2027)'; }
 
 function applyProfileUI(type) {
     const isCoord = type === 'coordenador';
@@ -494,6 +501,7 @@ function applyProfileUI(type) {
     if (navEditor) navEditor.classList.toggle('hidden', !isCoord);
     if (editor) editor.classList.toggle('hidden', !isCoord);
     renderDocuments();
+    renderFichas();
     if (isCoord) renderEditorSavedList();
 }
 
@@ -503,6 +511,7 @@ function renderDocuments() {
     const profile = currentUser.type || 'docente';
     const q = normalizeText(($('doc-search') || {}).value || '');
     const folderFilter = ($('doc-folder-filter') || {}).value || '';
+    const editionFilter = ($('doc-edition-filter') || {}).value || '';
     const accessible = catalog.filter((it) => canAccess(profile, getVisibility(it)));
     const roots = [...new Set(accessible.map((it) => (it.folder || it.name).split('/')[0]))].sort();
     const sel = $('doc-folder-filter');
@@ -515,6 +524,7 @@ function renderDocuments() {
     const items = accessible.filter((it) => {
         const root = (it.folder || it.name).split('/')[0];
         if (folderFilter && root !== folderFilter) return false;
+        if (editionFilter && editionOf(it) !== editionFilter) return false;
         return !q || normalizeText(it.name + ' ' + it.folder).includes(q);
     });
     const count = $('doc-count');
@@ -528,6 +538,8 @@ function renderDocuments() {
         const title = document.createElement('h3'); title.textContent = it.name; card.appendChild(title);
         const folder = document.createElement('div'); folder.className = 'doc-folder'; folder.textContent = it.folder || 'Raiz do Drive'; card.appendChild(folder);
         const badge = document.createElement('span'); badge.className = visBadgeClass(vis); badge.textContent = visLabel(vis); card.appendChild(badge);
+        const ed = editionOf(it);
+        const edBadge = document.createElement('span'); edBadge.className = 'doc-badge edition-badge' + (ed === '2026' ? ' acervo' : ''); edBadge.textContent = editionLabel(ed); card.appendChild(edBadge);
         const actions = document.createElement('div'); actions.className = 'doc-actions';
         const open = document.createElement('a'); open.className = 'btn-version-action btn-visualizar'; open.href = it.url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = it.folderItem ? 'Abrir pasta ↗' : 'Abrir documento ↗'; actions.appendChild(open);
         card.appendChild(actions);
@@ -546,10 +558,75 @@ function renderDocuments() {
     });
 }
 function initDocuments() {
-    const search = $('doc-search'), filter = $('doc-folder-filter');
+    const search = $('doc-search'), filter = $('doc-folder-filter'), edition = $('doc-edition-filter');
     if (search) search.addEventListener('input', renderDocuments);
     if (filter) filter.addEventListener('change', renderDocuments);
+    if (edition) edition.addEventListener('change', renderDocuments);
 }
+
+/* ---------- Fichas por artigo + questões formativas (todos os perfis) ---------- */
+function getFichaDB() { return window.LEGAL_ARTICLES_DB || LEGAL_ARTICLES || {}; }
+function getFichaExtra(key) { return (window.FICHA_EXTRA || {})[key] || {}; }
+function linkedWorks(key, profile) {
+    const extra = getFichaExtra(key);
+    const keys = (extra.trabalhos || []).map(normalizeText).filter(Boolean);
+    const catalog = window.DRIVE_CATALOG || [];
+    return catalog.filter((it) => canAccess(profile, getVisibility(it)) && keys.some((k) => normalizeText(it.name + ' ' + it.folder).includes(k)) && /trabalho|proposta|estudo|caso|simulado|apostila/i.test(it.name + ' ' + (it.folder || ''))).slice(0, 6);
+}
+function renderFichas() {
+    const grid = $('fichas-grid'); if (!grid) return;
+    const db = getFichaDB();
+    const q = normalizeText(($('ficha-search') || {}).value || '');
+    const keys = Object.keys(db).filter((k) => !q || normalizeText(db[k].title + ' ' + (getFichaExtra(k).tema || '')).includes(q));
+    const count = $('ficha-count');
+    if (count) count.textContent = keys.length + ' ficha(s) por artigo/dispositivo — acessível(is) a coordenador, docentes e discentes. Questões formativas com feedback imediato, independentes das provas da pasta 07.';
+    grid.innerHTML = '';
+    if (!keys.length) { grid.innerHTML = '<p class="doc-note">Nenhuma ficha para a busca.</p>'; return; }
+    keys.forEach((k) => {
+        const a = db[k], ex = getFichaExtra(k);
+        const card = document.createElement('div'); card.className = 'ficha-card';
+        const h = document.createElement('h3'); h.textContent = a.title; card.appendChild(h);
+        const tema = document.createElement('div'); tema.className = 'doc-folder'; tema.textContent = ex.tema || 'Ficha do artigo'; card.appendChild(tema);
+        const p = document.createElement('p'); p.className = 'ficha-preview'; p.textContent = a.texto; card.appendChild(p);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-version-action btn-visualizar'; btn.textContent = ex.questao ? 'Abrir ficha + questão' : 'Abrir ficha';
+        btn.addEventListener('click', () => openFicha(k)); card.appendChild(btn);
+        grid.appendChild(card);
+    });
+}
+function openFicha(key) {
+    const db = getFichaDB(), a = db[key]; if (!a) return;
+    const ex = getFichaExtra(key); const profile = currentUser.type || 'docente';
+    const detail = $('ficha-detail'); if (!detail) return;
+    detail.classList.remove('hidden');
+    const works = linkedWorks(key, profile);
+    const worksHtml = works.length ? '<ul>' + works.map((w) => '<li><a href="' + escapeHtml(w.url) + '" target="_blank" rel="noopener">' + escapeHtml(w.name) + '</a> <span class="doc-folder">' + escapeHtml(w.folder || '') + '</span></li>').join('') + '</ul>' : '<p class="doc-note">Nenhum trabalho/proposta vinculado encontrado no catálogo para este perfil.</p>';
+    let quizHtml = '';
+    if (ex.questao) {
+        const opts = ex.questao.alternativas.map((alt, i) => '<label class="quiz-option"><input type="radio" name="quiz-' + escapeHtml(key) + '" value="' + i + '"> ' + escapeHtml(alt) + '</label>').join('');
+        quizHtml = '<h4>Questão formativa — feedback imediato</h4><p><strong>' + escapeHtml(ex.questao.enunciado) + '</strong></p>' + opts + '<button type="button" class="btn-version-action btn-visualizar" id="btn-quiz-answer">Responder</button><div id="quiz-feedback" class="quiz-feedback" role="status"></div><p class="doc-note">Questão formativa independente das provas da pasta 07. Tentativas ilimitadas, sem registro.</p>';
+    }
+    detail.innerHTML = '<h3>' + escapeHtml(a.title) + '</h3>'
+        + '<p class="doc-folder">' + escapeHtml(ex.tema || 'Ficha do artigo') + ' · Todos os perfis</p>'
+        + '<h4>Texto legal</h4><blockquote>' + escapeHtml(a.texto) + '</blockquote>'
+        + '<h4>Regência</h4><p>' + escapeHtml(a.regencia || '') + '</p>'
+        + '<h4>Comentário</h4><p>' + escapeHtml(ex.comentario || 'Comentário em elaboração pelo coordenador. Texto legal, regência e jurisprudência abaixo já estão disponíveis para estudo.') + '</p>'
+        + '<h4>Jurisprudência</h4><p>' + escapeHtml(a.jurisprudencia || 'A pesquisar nos tribunais (TJMMG/STJ/STF) com link oficial.') + '</p>'
+        + (ex.caso ? '<h4>Caso prático</h4><p>' + escapeHtml(ex.caso) + '</p>' : '')
+        + '<h4>Trabalhos e propostas vinculados (Drive)</h4>' + worksHtml
+        + quizHtml
+        + '<p><a href="' + escapeHtml(a.link || '#') + '" target="_blank" rel="noopener">Fonte oficial (Planalto) ↗</a></p>';
+    const btn = $('btn-quiz-answer');
+    if (btn && ex.questao) btn.addEventListener('click', () => {
+        const sel = document.querySelector('input[name="quiz-' + key + '"]:checked');
+        const fb = $('quiz-feedback'); if (!fb) return;
+        if (!sel) { fb.className = 'quiz-feedback wrong'; fb.textContent = 'Escolha uma alternativa e clique em Responder.'; return; }
+        const ok = Number(sel.value) === ex.questao.correta;
+        fb.className = 'quiz-feedback ' + (ok ? 'correct' : 'wrong');
+        fb.innerHTML = (ok ? '<strong>Correta.</strong> ' : '<strong>Não é essa.</strong> ') + escapeHtml(ex.questao.explicacao) + ' <a href="' + escapeHtml(a.link || '#') + '" target="_blank" rel="noopener">Fonte oficial ↗</a>';
+    });
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function initFichas() { const s = $('ficha-search'); if (s) s.addEventListener('input', renderFichas); renderFichas(); }
 
 /* ---------- Editor do Coordenador ---------- */
 function editorTemplate(kind) {
@@ -650,6 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTooltips();
     initApostila();
     initDocuments();
+    initFichas();
     initEditor();
     initUniform();
     renderVersionPanel();

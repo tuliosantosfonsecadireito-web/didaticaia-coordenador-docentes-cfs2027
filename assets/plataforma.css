@@ -206,6 +206,86 @@
     display: none !important
 }
 
+/* Fichas por artigo, questões formativas e selo de edição (v6.0) */
+.edition-badge {
+    background: #e8eef7;
+    color: #1f3a5f
+}
+
+.edition-badge.acervo {
+    background: #efe9dc;
+    color: #6b5a2a
+}
+
+.fichas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px
+}
+
+.ficha-card {
+    border: 1px solid #d8d2c4;
+    border-radius: 12px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.ficha-card h3 {
+    font-size: .98rem;
+    margin: 0;
+    line-height: 1.35
+}
+
+.ficha-preview {
+    font-size: .85rem;
+    color: #4a4436;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden
+}
+
+.ficha-detail {
+    border: 1px solid #d8d2c4;
+    border-radius: 12px;
+    padding: 18px;
+    background: #fffdf6;
+    margin-top: 16px;
+    line-height: 1.55
+}
+
+.ficha-detail blockquote {
+    border-left: 4px solid #b89b4e;
+    margin: 8px 0;
+    padding: 8px 12px;
+    background: #f7f2e2
+}
+
+.quiz-option {
+    display: block;
+    margin: 6px 0;
+    cursor: pointer
+}
+
+.quiz-feedback {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 8px
+}
+
+.quiz-feedback.correct {
+    background: #eef6e8;
+    color: #2c4d1c
+}
+
+.quiz-feedback.wrong {
+    background: #fdecec;
+    color: #7a1f1f
+}
+
 @media print {
     body * {
         visibility: hidden
