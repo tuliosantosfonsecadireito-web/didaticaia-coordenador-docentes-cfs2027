@@ -404,7 +404,7 @@ function downloadFile(url, label) {
 }
 window.downloadPPTX = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pptxBaseUrl}${deckFileName(versionId, deckNum, 'pptx')}`, 'PPTX'); };
 window.downloadPDF = function (versionId, deckNum = 1) { downloadFile(`${CONFIG.pdfBaseUrl}${deckFileName(versionId, deckNum, 'pdf')}`, 'PDF'); };
-window.downloadApostila = function () { showToast('Apostila em breve disponível para download no Google Drive institucional.', 'info'); };
+window.downloadApostila = function () { downloadFile('assets/apostila_dpm_cfs2027.pdf', 'Apostila'); };
 window.renderDecks = renderDecks;
 
 /* ---------- Tooltips normativos ---------- */
@@ -414,7 +414,7 @@ function initTooltips() {
         term.setAttribute('tabindex', '0');
         term.setAttribute('role', 'button');
         const open = () => showTooltip(term.getAttribute('data-article'));
-        term.addEventListener('click', (e) => { e.preventDefault(); open(); });
+        term.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); open(); });
         term.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
     const closeBtn = $('btn-close-tooltip'), backdrop = $('tooltip-backdrop');
