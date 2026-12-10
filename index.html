@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=6.0" />
-  <link rel="stylesheet" href="assets/plataforma.css?v=6.0" />
+  <link rel="stylesheet" href="assets/style.css?v=6.1" />
+  <link rel="stylesheet" href="assets/plataforma.css?v=6.1" />
 </head>
 
 <body>
@@ -114,7 +114,7 @@
             <img src="media/escudo_pmmg.png" alt="PMMG" />
           </div>
           <div class="brand-info">
-            <h2>DidáticaIA <span class="version-badge">v6.0</span></h2>
+            <h2>DidáticaIA <span class="version-badge">v6.1</span></h2>
             <span class="user-badge" id="user-badge">Nº PM Coordenador</span>
           </div>
         </div>
@@ -123,6 +123,7 @@
           <a class="nav-link" href="#documentos">Documentos</a>
           <a class="nav-link" href="#fichas">Fichas & Questões</a>
           <a class="nav-link hidden" href="#editor-section" id="nav-editor">Editor do Coordenador</a>
+          <a class="nav-link hidden" href="#recursos" id="nav-recursos">Ata de Recursos</a>
           <a class="nav-link" href="#fardamento">Fardamento</a>
           <a class="nav-link" href="#decks">Slides</a>
           <a class="nav-link" href="#galeria">Galeria</a>
@@ -164,12 +165,13 @@
               <span class="badge">● 0 Vazamentos</span>
             </div>
             <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
-            <p class="hero-subtitle">DidáticaIA v6.0 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
+            <p class="hero-subtitle">DidáticaIA v6.1 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
             </p>
             <p class="hero-note">Edição principal <strong>CFS 2027</strong> (PCC 30 h/a, 17 planos) e <strong>acervo CFS
                 2026</strong>
               identificado pela origem. Todos os documentos de planejamento do componente (Drive institucional), slides,
-              apostila, fichas por artigo com questões de feedback imediato e o editor do coordenador em um só lugar.
+              apostila, fichas por artigo com questões de feedback imediato, o editor do coordenador e a ata de
+              recursos em um só lugar.
               O acesso varia por perfil: a pasta <strong>07 — Avaliações e gabaritos restritos</strong> aparece somente
               para o coordenador; o discente não vê notas de aula dos docentes nem provas (apenas propostas).</p>
             <div class="hero-ctas">
@@ -297,6 +299,99 @@
         <div class="ficha-detail hidden" id="ficha-detail" aria-live="polite"></div>
       </section>
 
+      <!-- Ata de Recursos: questões questionadas moduladas pelo coordenador (somente coordenador, pasta 07) -->
+      <section class="section-block hidden" id="recursos">
+        <div class="section-header">
+          <h2 class="section-title">Ata de Recursos — Questões Questionadas</h2>
+          <p class="section-desc">Área exclusiva do coordenador (pasta 07): registre cada questão questionada em
+            recurso, module a decisão — <strong>anular a questão</strong>, <strong>alterar o gabarito</strong> ou
+            <strong>manter o gabarito</strong> — com a justificativa, e gere a ata de análise de recursos pronta para
+            exportar, imprimir e gravar na pasta 07. Nada desta seção é visível a docentes ou discentes.
+          </p>
+        </div>
+        <form id="rec-form" class="rec-form" novalidate>
+          <div class="rec-grid">
+            <div>
+              <label class="form-label" for="rec-prova">Identificação da prova</label>
+              <input type="text" id="rec-prova" class="form-input" placeholder="Ex.: AVF — DPM CFS 2027 — Turma __" />
+            </div>
+            <div>
+              <label class="form-label" for="rec-numero">Nº da questão questionada *</label>
+              <input type="text" id="rec-numero" class="form-input" inputmode="numeric" placeholder="Ex.: 12"
+                required />
+            </div>
+            <div>
+              <label class="form-label" for="rec-gabarito-preliminar">Gabarito preliminar</label>
+              <select id="rec-gabarito-preliminar" class="form-select">
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+                <option>D</option>
+                <option>E</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="rec-recorrente">Recorrente (opcional)</label>
+              <input type="text" id="rec-recorrente" class="form-input" placeholder="Nº PM / nome, se houver" />
+            </div>
+          </div>
+          <label class="form-label" for="rec-enunciado">Enunciado da questão questionada *</label>
+          <textarea id="rec-enunciado" class="form-input rec-textarea" rows="3" required
+            placeholder="Cole o enunciado e as alternativas da questão impugnada…"></textarea>
+          <label class="form-label" for="rec-alegacao">Alegação do recurso (fundamento do questionamento)</label>
+          <textarea id="rec-alegacao" class="form-input rec-textarea" rows="3"
+            placeholder="Ex.: duas alternativas corretas; enunciado sem comando; divergência com a fonte oficial…"></textarea>
+          <div class="rec-grid">
+            <div>
+              <label class="form-label" for="rec-decisao">Decisão do coordenador (modulação)</label>
+              <select id="rec-decisao" class="form-select">
+                <option value="pendente">Pendente — aguardando análise</option>
+                <option value="deferido-anular">Deferido — anular a questão</option>
+                <option value="deferido-alterar">Deferido — alterar o gabarito</option>
+                <option value="indeferido">Indeferido — manter o gabarito</option>
+              </select>
+            </div>
+            <div id="rec-novo-gabarito-wrap" class="hidden">
+              <label class="form-label" for="rec-novo-gabarito">Novo gabarito (se alterar)</label>
+              <select id="rec-novo-gabarito" class="form-select">
+                <option>A</option>
+                <option>B</option>
+                <option>C</option>
+                <option>D</option>
+                <option>E</option>
+              </select>
+            </div>
+          </div>
+          <label class="form-label" for="rec-justificativa">Justificativa da decisão</label>
+          <textarea id="rec-justificativa" class="form-input rec-textarea" rows="3"
+            placeholder="Fundamente a modulação: fonte oficial, doutrina, jurisprudência ou erro material identificado…"></textarea>
+          <div class="editor-actions">
+            <button type="submit" class="btn-version-action btn-pptx" id="btn-rec-add">Adicionar questão
+              questionada</button>
+            <button type="button" class="btn-version-action btn-visualizar" id="btn-rec-clear">Limpar
+              formulário</button>
+          </div>
+          <p class="doc-note" id="recursos-feedback" role="status"></p>
+        </form>
+        <p class="doc-count" id="recursos-count" role="status"></p>
+        <div id="recursos-list" class="recursos-list"></div>
+        <h3 class="editor-subtitle">Ata de análise de recursos (prévia)</h3>
+        <textarea id="ata-preview" class="editor-content" rows="16" readonly
+          placeholder="Adicione questões questionadas acima e clique em Gerar ata."></textarea>
+        <div class="editor-actions">
+          <button type="button" class="btn-version-action btn-pptx" id="btn-ata-gerar">Gerar ata</button>
+          <button type="button" class="btn-version-action btn-visualizar" id="btn-ata-copiar">Copiar ata</button>
+          <button type="button" class="btn-version-action btn-drive" id="btn-ata-doc">Exportar .doc</button>
+          <button type="button" class="btn-version-action btn-pdf" id="btn-ata-md">Exportar .md</button>
+          <button type="button" class="btn-version-action btn-visualizar" id="btn-ata-editor">Enviar ao Editor</button>
+          <button type="button" class="btn-version-action btn-visualizar" id="btn-ata-print">Imprimir / PDF</button>
+        </div>
+        <p class="doc-note">A ata gerada é restrita (pasta 07): exporte e grave somente na pasta
+          <strong>07 — Avaliações e gabaritos restritos</strong> do Drive. Os registros ficam salvos neste navegador
+          (localStorage) até a exportação.
+        </p>
+      </section>
+
       <!-- Editor / produção de documentos (somente coordenador) -->
       <section class="section-block hidden" id="editor-section">
         <div class="section-header">
@@ -314,6 +409,7 @@
               <option value="plano-aula">Plano de Aula — PA (notas de aula do docente)</option>
               <option value="proposta-prova">Proposta de Prova (modelo EFAS — visível ao discente)</option>
               <option value="prova">Prova / Gabarito (pasta 07 — só coordenador)</option>
+              <option value="ata-recursos">Ata de Análise de Recursos (pasta 07 — só coordenador)</option>
               <option value="proposta-trabalho">Proposta de Trabalho Acadêmico</option>
               <option value="estudo-dirigido">Estudo Dirigido</option>
               <option value="manual-professor">Manual do Professor / Mediação (notas do docente)</option>
@@ -695,10 +791,10 @@
     </div>
   </div>
 
-  <script src="assets/tooltips.js?v=6.0"></script>
-  <script src="assets/drive-catalog.js?v=6.0"></script>
-  <script src="assets/fichas.js?v=6.0"></script>
-  <script src="assets/app.js?v=6.0"></script>
+  <script src="assets/tooltips.js?v=6.1"></script>
+  <script src="assets/drive-catalog.js?v=6.1"></script>
+  <script src="assets/fichas.js?v=6.1"></script>
+  <script src="assets/app.js?v=6.1"></script>
 </body>
 
 </html>

@@ -286,17 +286,212 @@
     color: #7a1f1f
 }
 
+/* ---------- Redesenho visual v6.1 — identidade heráldica PMMG (carvão, cáqui, dourado) ---------- */
+.portal-header {
+    border-bottom: 3px solid var(--gold, #c5a059)
+}
+
+.section-header {
+    border-bottom: 2px solid var(--gold, #c5a059);
+    padding-bottom: 10px;
+    margin-bottom: 18px
+}
+
+.section-title {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.45rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: .01em
+}
+
+.section-desc {
+    max-width: 72ch;
+    color: var(--muted, #6e6552)
+}
+
+.doc-card,
+.ficha-card,
+.recurso-card {
+    border: 1px solid var(--line, #ddd3bc);
+    border-top: 4px solid var(--khaki, #8b7355);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(27, 24, 19, .06);
+    transition: transform .15s ease, box-shadow .15s ease
+}
+
+.doc-card:hover,
+.ficha-card:hover,
+.recurso-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(27, 24, 19, .12)
+}
+
+.doc-card h3,
+.ficha-card h3 {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 1.08rem;
+    line-height: 1.3
+}
+
+.ficha-card {
+    border-top-color: var(--gold-dark, #9a7b3f)
+}
+
+.ficha-detail {
+    border: 1px solid var(--line, #ddd3bc);
+    border-left: 5px solid var(--gold, #c5a059);
+    border-radius: 10px;
+    background: var(--surface, #fffdf8);
+    box-shadow: var(--shadow, 0 10px 30px rgba(27, 24, 19, .10))
+}
+
+.ficha-detail h3 {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 1.35rem
+}
+
+.quiz-option {
+    border: 1px solid var(--line, #ddd3bc);
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fff;
+    transition: background .12s ease
+}
+
+.quiz-option:hover {
+    background: #f7f2e2
+}
+
+.quiz-option:focus-within {
+    outline: 3px solid var(--gold, #c5a059);
+    outline-offset: 2px
+}
+
+.doc-matrix th,
+.uniform-audit th {
+    background: #efe7d3;
+    color: var(--ink, #1b1813)
+}
+
+.btn-version-action {
+    min-height: 40px
+}
+
+/* Ata de Recursos (somente coordenador) */
+.rec-form {
+    border: 1px solid var(--line, #ddd3bc);
+    border-top: 4px solid var(--gold, #c5a059);
+    border-radius: 10px;
+    background: var(--surface, #fffdf8);
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(27, 24, 19, .06)
+}
+
+.rec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 18px;
+    margin-bottom: 10px
+}
+
+.rec-textarea {
+    width: 100%;
+    margin-bottom: 10px
+}
+
+.recursos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px
+}
+
+.recurso-card {
+    padding: 14px 16px;
+    background: #fff
+}
+
+.recurso-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.recurso-body {
+    margin: 8px 0;
+    white-space: pre-wrap
+}
+
+.recurso-mod {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    border-top: 1px dashed var(--line, #ddd3bc);
+    padding-top: 10px
+}
+
+.rec-badge.deferido {
+    background: #eef6e8;
+    color: #2c4d1c
+}
+
+.rec-badge.indeferido {
+    background: #fdecec;
+    color: #7a1f1f
+}
+
+.rec-badge.pendente {
+    background: #fff3d6;
+    color: #7a5a00
+}
+
+@media(max-width:700px) {
+    .rec-grid {
+        grid-template-columns: 1fr
+    }
+
+    .docs-grid,
+    .fichas-grid {
+        grid-template-columns: 1fr
+    }
+
+    .section-title {
+        font-size: 1.35rem
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .doc-card,
+    .ficha-card,
+    .recurso-card {
+        transition: none
+    }
+
+    .doc-card:hover,
+    .ficha-card:hover,
+    .recurso-card:hover {
+        transform: none
+    }
+}
+
 @media print {
     body * {
         visibility: hidden
     }
 
     #editor-content,
-    #editor-content * {
+    #editor-content *,
+    #ata-preview,
+    #ata-preview * {
         visibility: visible
     }
 
-    #editor-content {
+    #editor-content,
+    #ata-preview {
         position: absolute;
         inset: 0;
         white-space: pre-wrap

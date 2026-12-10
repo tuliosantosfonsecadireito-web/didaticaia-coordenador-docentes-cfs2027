@@ -21,6 +21,7 @@ const CONFIG = {
     sessionKey: 'didaticaia_v4_session',
     docVisKey: 'didaticaia_doc_vis_v1',
     editorDocsKey: 'didaticaia_editor_docs_v1',
+    recursosKey: 'didaticaia_recursos_v1',
     minPasswordLength: 6,
     minNumberLength: 5,
 };
@@ -500,9 +501,12 @@ function applyProfileUI(type) {
     const navEditor = $('nav-editor'), editor = $('editor-section');
     if (navEditor) navEditor.classList.toggle('hidden', !isCoord);
     if (editor) editor.classList.toggle('hidden', !isCoord);
+    const navRec = $('nav-recursos'), recSection = $('recursos');
+    if (navRec) navRec.classList.toggle('hidden', !isCoord);
+    if (recSection) recSection.classList.toggle('hidden', !isCoord);
     renderDocuments();
     renderFichas();
-    if (isCoord) renderEditorSavedList();
+    if (isCoord) { renderEditorSavedList(); renderRecursos(); }
 }
 
 function renderDocuments() {
@@ -628,6 +632,197 @@ function openFicha(key) {
 }
 function initFichas() { const s = $('ficha-search'); if (s) s.addEventListener('input', renderFichas); renderFichas(); }
 
+/* ---------- Ata de Recursos: questões questionadas moduladas pelo coordenador (somente coordenador, pasta 07) ---------- */
+function recursoDecisaoLabel(d) {
+    return {
+        'pendente': 'Pendente — aguardando análise',
+        'deferido-anular': 'Deferido — anular a questão',
+        'deferido-alterar': 'Deferido — alterar o gabarito',
+        'indeferido': 'Indeferido — manter o gabarito',
+    }[d] || 'Pendente — aguardando análise';
+}
+function recursoEfeito(r) {
+    if (!r) return 'Aguardando decisão do coordenador';
+    if (r.decisao === 'deferido-anular') return 'Questão anulada — desconsiderada da pontuação de todos os candidatos';
+    if (r.decisao === 'deferido-alterar') return 'Gabarito alterado para a alternativa ' + (r.novoGabarito || '—');
+    if (r.decisao === 'indeferido') return 'Gabarito mantido (' + (r.gabaritoPreliminar || '—') + ')';
+    return 'Aguardando decisão do coordenador';
+}
+function normalizeRecurso(raw) {
+    const r = raw || {};
+    return {
+        id: r.id || ('rec-' + Date.now() + '-' + Math.floor(Math.random() * 1e6)),
+        prova: String(r.prova || '').trim(),
+        numero: String(r.numero || '').trim(),
+        enunciado: String(r.enunciado || '').trim(),
+        gabaritoPreliminar: r.gabaritoPreliminar || 'A',
+        alegacao: String(r.alegacao || '').trim(),
+        recorrente: String(r.recorrente || '').trim(),
+        decisao: r.decisao || 'pendente',
+        novoGabarito: r.decisao === 'deferido-alterar' ? (r.novoGabarito || '') : (r.novoGabarito || ''),
+        justificativa: String(r.justificativa || '').trim(),
+        createdAt: r.createdAt || new Date().toISOString(),
+    };
+}
+function sortRecursos(items) {
+    return [...(items || [])].sort((a, b) => {
+        const na = parseInt(a.numero, 10), nb = parseInt(b.numero, 10);
+        if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+        return String(a.numero).localeCompare(String(b.numero));
+    });
+}
+function buildAtaRecursos(items, meta) {
+    const m = meta || {};
+    const sorted = sortRecursos(items || []);
+    const prova = m.prova || (sorted[0] && sorted[0].prova) || 'Prova — DPM CFS 2027';
+    const data = m.data || new Date().toLocaleDateString('pt-BR');
+    let out = 'POLÍCIA MILITAR DE MINAS GERAIS\nEscola de Formação de Sargentos (EFAS) / APM-PMMG\nDireito Penal Militar — CFS 2027\nCoordenação do Componente Curricular\n\n';
+    out += 'ATA DE ANÁLISE DE RECURSOS\n\nProva: ' + prova + '\nData: ' + data + '\n\n';
+    if (!sorted.length) out += 'Nenhuma questão questionada registrada.\n\n';
+    sorted.forEach((r, i) => {
+        out += (i + 1) + '. Questão nº ' + r.numero + '\n';
+        out += 'Enunciado questionado: ' + (r.enunciado || '—') + '\n';
+        out += 'Gabarito preliminar: ' + (r.gabaritoPreliminar || '—') + '\n';
+        if (r.recorrente) out += 'Recorrente: ' + r.recorrente + '\n';
+        out += 'Alegação do recurso: ' + (r.alegacao || '—') + '\n';
+        out += 'Decisão do coordenador: ' + recursoDecisaoLabel(r.decisao) + '\n';
+        out += 'Efeito: ' + recursoEfeito(r) + '\n';
+        out += 'Justificativa: ' + (r.justificativa || '—') + '\n\n';
+    });
+    out += 'Efeitos gerais: questões anuladas serão desconsideradas da pontuação; gabaritos alterados passam a valer conforme esta ata; gabaritos mantidos permanecem inalterados.\n\n';
+    out += '________________________________________\nCoordenador do Componente Curricular — DPM CFS 2027\n';
+    return out;
+}
+function getRecursos() { try { return JSON.parse(localStorage.getItem(CONFIG.recursosKey) || '[]').map(normalizeRecurso); } catch (e) { return []; } }
+function setRecursos(items) { try { localStorage.setItem(CONFIG.recursosKey, JSON.stringify(items)); } catch (e) { } }
+function recFeedback(msg) { const el = $('recursos-feedback'); if (el) el.textContent = msg || ''; }
+function recursoBadgeClass(d) {
+    if (d === 'deferido-anular' || d === 'deferido-alterar') return 'doc-badge rec-badge deferido';
+    if (d === 'indeferido') return 'doc-badge rec-badge indeferido';
+    return 'doc-badge rec-badge pendente';
+}
+function renderRecursos() {
+    const list = $('recursos-list'); if (!list) return;
+    const items = sortRecursos(getRecursos());
+    const count = $('recursos-count');
+    if (count) count.textContent = items.length + ' questão(ões) questionada(s) registrada(s) — somente o coordenador vê esta seção (pasta 07).';
+    list.innerHTML = '';
+    if (!items.length) { list.innerHTML = '<p class="doc-note">Nenhuma questão questionada registrada ainda. Adicione a primeira questão no formulário acima.</p>'; return; }
+    items.forEach((r) => {
+        const card = document.createElement('div'); card.className = 'recurso-card';
+        const head = document.createElement('div'); head.className = 'recurso-head';
+        const title = document.createElement('strong'); title.textContent = 'Questão nº ' + r.numero; head.appendChild(title);
+        const badge = document.createElement('span'); badge.className = recursoBadgeClass(r.decisao); badge.textContent = recursoDecisaoLabel(r.decisao); head.appendChild(badge);
+        card.appendChild(head);
+        const body = document.createElement('p'); body.className = 'recurso-body'; body.textContent = r.enunciado; card.appendChild(body);
+        const meta = document.createElement('div'); meta.className = 'doc-folder';
+        meta.textContent = 'Gabarito preliminar: ' + r.gabaritoPreliminar + (r.recorrente ? ' · Recorrente: ' + r.recorrente : '') + ' · Efeito: ' + recursoEfeito(r);
+        card.appendChild(meta);
+        if (r.alegacao) { const p = document.createElement('p'); p.className = 'doc-note'; p.textContent = 'Alegação: ' + r.alegacao; card.appendChild(p); }
+        const mod = document.createElement('div'); mod.className = 'recurso-mod';
+        const lab = document.createElement('label'); lab.className = 'form-label'; lab.textContent = 'Modular decisão (coordenador)'; mod.appendChild(lab);
+        const sel = document.createElement('select'); sel.className = 'form-select'; sel.setAttribute('aria-label', 'Decisão da questão ' + r.numero);
+        [['pendente', 'Pendente'], ['deferido-anular', 'Deferido — anular'], ['deferido-alterar', 'Deferido — alterar gabarito'], ['indeferido', 'Indeferido — manter']].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; if (v === r.decisao) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', () => {
+            const all = getRecursos().map((x) => x.id === r.id ? normalizeRecurso({ ...x, decisao: sel.value, novoGabarito: sel.value === 'deferido-alterar' ? (x.novoGabarito || x.gabaritoPreliminar) : x.novoGabarito }) : x);
+            setRecursos(all); renderRecursos(); recFeedback('Questão nº ' + r.numero + ' modulada: ' + recursoDecisaoLabel(sel.value) + '.');
+        });
+        mod.appendChild(sel);
+        if (r.decisao === 'deferido-alterar') {
+            const sel2 = document.createElement('select'); sel2.className = 'form-select'; sel2.setAttribute('aria-label', 'Novo gabarito da questão ' + r.numero);
+            ['A', 'B', 'C', 'D', 'E'].forEach((v) => { const o = document.createElement('option'); o.value = v; o.textContent = 'Novo gabarito: ' + v; if (v === r.novoGabarito) o.selected = true; sel2.appendChild(o); });
+            sel2.addEventListener('change', () => { setRecursos(getRecursos().map((x) => x.id === r.id ? normalizeRecurso({ ...x, novoGabarito: sel2.value }) : x)); renderRecursos(); });
+            mod.appendChild(sel2);
+        }
+        const just = document.createElement('textarea'); just.className = 'form-input rec-textarea'; just.rows = 2; just.value = r.justificativa || '';
+        just.placeholder = 'Justificativa da decisão…'; just.setAttribute('aria-label', 'Justificativa da questão ' + r.numero);
+        just.addEventListener('change', () => { setRecursos(getRecursos().map((x) => x.id === r.id ? normalizeRecurso({ ...x, justificativa: just.value }) : x)); recFeedback('Justificativa da questão nº ' + r.numero + ' atualizada.'); });
+        mod.appendChild(just);
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-version-action btn-pdf'; del.textContent = 'Excluir';
+        del.addEventListener('click', () => { setRecursos(getRecursos().filter((x) => x.id !== r.id)); renderRecursos(); recFeedback('Questão nº ' + r.numero + ' removida da ata.'); });
+        mod.appendChild(del);
+        card.appendChild(mod);
+        list.appendChild(card);
+    });
+}
+function addRecursoFromForm(ev) {
+    if (ev) ev.preventDefault();
+    const val = (id) => (($(id) || {}).value || '').trim();
+    const numero = val('rec-numero'), enunciado = val('rec-enunciado');
+    if (!numero || !enunciado) { recFeedback('Informe o nº da questão e o enunciado questionado.'); return; }
+    const decisao = val('rec-decisao') || 'pendente';
+    const item = normalizeRecurso({
+        prova: val('rec-prova'), numero, enunciado,
+        gabaritoPreliminar: val('rec-gabarito-preliminar') || 'A',
+        alegacao: val('rec-alegacao'), recorrente: val('rec-recorrente'),
+        decisao, novoGabarito: decisao === 'deferido-alterar' ? (val('rec-novo-gabarito') || 'A') : '',
+        justificativa: val('rec-justificativa'),
+    });
+    const items = getRecursos(); items.push(item); setRecursos(items);
+    renderRecursos(); clearRecForm(true);
+    recFeedback('Questão nº ' + numero + ' adicionada à ata (' + recursoDecisaoLabel(decisao) + ').');
+    showToast('Questão questionada registrada na ata de recursos.', 'success');
+}
+function clearRecForm(keepProva) {
+    ['rec-numero', 'rec-enunciado', 'rec-alegacao', 'rec-recorrente', 'rec-justificativa'].forEach((id) => { const el = $(id); if (el) el.value = ''; });
+    if (!keepProva) { const p = $('rec-prova'); if (p) p.value = ''; }
+    const d = $('rec-decisao'); if (d) d.value = 'pendente';
+    toggleNovoGabarito();
+}
+function toggleNovoGabarito() {
+    const wrap = $('rec-novo-gabarito-wrap'), sel = $('rec-decisao');
+    if (wrap && sel) wrap.classList.toggle('hidden', sel.value !== 'deferido-alterar');
+}
+function currentAtaText() {
+    const prova = (($('rec-prova') || {}).value || '').trim();
+    return buildAtaRecursos(getRecursos(), { prova: prova || undefined });
+}
+function generateAta() {
+    const preview = $('ata-preview'); const text = currentAtaText();
+    if (preview) preview.value = text;
+    recFeedback('Ata gerada com ' + getRecursos().length + ' questão(ões) questionada(s). Revise a prévia antes de exportar.');
+    return text;
+}
+function ataDocObject() {
+    const preview = $('ata-preview');
+    const content = (preview && preview.value.trim()) ? preview.value : generateAta();
+    return { title: 'Ata de Análise de Recursos — DPM CFS 2027', folder: '07 — Avaliações e gabaritos restritos', visibility: 'coordenador', content };
+}
+function printAta() {
+    const doc = ataDocObject();
+    const w = window.open('', '_blank'); if (!w) { showToast('Permita pop-ups para imprimir/PDF.', 'error'); return; }
+    w.document.write(`<html><head><title>${escapeHtml(doc.title)}</title><style>body{font-family:Georgia,serif;margin:40px;line-height:1.6}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><h1>${escapeHtml(doc.title)}</h1><pre>${escapeHtml(doc.content)}</pre></body></html>`);
+    w.document.close(); w.focus(); w.print();
+}
+function initRecursos() {
+    const form = $('rec-form');
+    if (form) form.addEventListener('submit', addRecursoFromForm);
+    const bind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+    bind('btn-rec-clear', () => { clearRecForm(false); recFeedback('Formulário limpo.'); });
+    bind('btn-ata-gerar', generateAta);
+    bind('btn-ata-copiar', async () => {
+        const text = generateAta();
+        try { await navigator.clipboard.writeText(text); recFeedback('Ata copiada para a área de transferência.'); }
+        catch (e) { recFeedback('Copie manualmente a partir da prévia da ata.'); }
+    });
+    bind('btn-ata-doc', () => exportEditorDoc(ataDocObject(), 'doc'));
+    bind('btn-ata-md', () => exportEditorDoc(ataDocObject(), 'md'));
+    bind('btn-ata-print', printAta);
+    bind('btn-ata-editor', () => {
+        const doc = ataDocObject();
+        if ($('editor-template')) $('editor-template').value = 'ata-recursos';
+        if ($('editor-title')) $('editor-title').value = doc.title;
+        if ($('editor-folder')) $('editor-folder').value = doc.folder;
+        if ($('editor-visibility')) $('editor-visibility').value = doc.visibility;
+        if ($('editor-content')) $('editor-content').value = doc.content;
+        editorFeedback('Ata de recursos carregada no Editor (pasta 07, somente coordenador). Salve/exporte por aqui.');
+        const sec = $('editor-section'); if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    });
+    const dec = $('rec-decisao'); if (dec) dec.addEventListener('change', toggleNovoGabarito);
+    toggleNovoGabarito();
+    renderRecursos();
+}
+
 /* ---------- Editor do Coordenador ---------- */
 function editorTemplate(kind) {
     const head = 'POLÍCIA MILITAR DE MINAS GERAIS\nEscola de Formação de Sargentos (EFAS) / APM-PMMG\nDireito Penal Militar — CFS 2027\nCoordenação do Componente Curricular\n\n';
@@ -637,6 +832,7 @@ function editorTemplate(kind) {
         'plano-aula': { title: 'Plano de Aula PA-__ — DPM CFS 2027 (notas do docente)', folder: '06 — Produção DPM CFS 2027/02 — Planos de Aula (PA-01 a PA-17)', vis: 'docente', body: head + 'PLANO DE AULA PA-__ (NOTAS DE AULA DO DOCENTE — não exibir ao discente)\n\nTema, objetivos, sequência didática, mediação, exemplos operacionais, atividade e avaliação formativa.\nRoteiro de fala do docente, armadilhas conceituais e fechamento.\n' + uniform },
         'proposta-prova': { title: 'Proposta de Prova — Modelo EFAS — DPM CFS 2027', folder: '01 — Normas e modelos institucionais', vis: 'todos', body: head + 'PROPOSTA DE PROVA (modelo — visível ao discente; a prova aplicada fica na pasta 07)\n\nInstruções, distribuição por dificuldade (IEPM 008), questões e critérios.\n' },
         'prova': { title: 'Prova — DPM CFS 2027 (RESTRITA — pasta 07)', folder: '07 — Avaliações e gabaritos restritos', vis: 'coordenador', body: head + 'PROVA / GABARITO — DOCUMENTO RESTRITO (somente coordenador)\n\nNão compartilhar com docentes/discentes. Gravar somente na pasta 07 do Drive.\n\nQuestões, gabarito comentado e ata de análise de recursos.\n' },
+        'ata-recursos': { title: 'Ata de Análise de Recursos — DPM CFS 2027 (RESTRITA — pasta 07)', folder: '07 — Avaliações e gabaritos restritos', vis: 'coordenador', body: head + 'ATA DE ANÁLISE DE RECURSOS — DOCUMENTO RESTRITO (somente coordenador)\n\nProva: ___\nData: ___\n\nQuestões questionadas, decisões moduladas pelo coordenador (anulação / alteração de gabarito / manutenção), justificativas e efeitos.\n\nGravar somente na pasta 07 do Drive.\n' },
         'proposta-trabalho': { title: 'Proposta de Trabalho Acadêmico — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/06 — Aprendizagem Ativa (Casos, Simulado e Trabalho Acadêmico)', vis: 'todos', body: head + 'PROPOSTA DE TRABALHO ACADÊMICO\n\nTema, formato, prazos, critérios e guia de apresentação para discentes.\n' + uniform },
         'estudo-dirigido': { title: 'Estudo Dirigido — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/03 — Apostila, Estudo Dirigido e Manual do Professor', vis: 'todos', body: head + 'ESTUDO DIRIGIDO\n\nQuestões orientadoras, quadros comparativos, súmulas e árvores de bolso.\n' + uniform },
         'manual-professor': { title: 'Manual do Professor — Mediação Pedagógica — DPM CFS 2027', folder: '06 — Produção DPM CFS 2027/03 — Apostila, Estudo Dirigido e Manual do Professor', vis: 'docente', body: head + 'MANUAL DO PROFESSOR / CADERNO DE MEDIAÇÃO (notas do docente — não exibir ao discente)\n\nOrientações de mediação por PA, respostas esperadas, gestão de turma e avaliação.\n' + uniform },
@@ -728,6 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initApostila();
     initDocuments();
     initFichas();
+    initRecursos();
     initEditor();
     initUniform();
     renderVersionPanel();
