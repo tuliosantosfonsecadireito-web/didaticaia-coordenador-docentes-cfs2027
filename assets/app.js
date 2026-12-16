@@ -25,7 +25,9 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.2',
+    platformVersion: 'v6.3',
+    infograficosUrl: 'assets/infograficos-catalogo.json',
+    flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
     minNumberLength: 5,
 };
@@ -203,6 +205,108 @@ function restoreSession() {
         }
     } catch (e) { /* ignora sessão inválida */ }
     return false;
+}
+
+/* ---------- Catálogo de infográficos + flashcards (v6.3) ---------- */
+let infoCatalog = [];
+let infoFiltered = [];
+let infoPos = 0;
+function driveThumb(id, w) { return `https://drive.google.com/thumbnail?id=${id}&sz=w${w || 1200}`; }
+function driveDownload(id) { return `https://drive.google.com/uc?export=download&id=${id}`; }
+async function loadInfoCatalog() {
+    try {
+        const res = await fetch(CONFIG.infograficosUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+        infoCatalog = Array.isArray(data.infograficos) ? data.infograficos : [];
+    } catch (e) { infoCatalog = []; }
+    renderInfoCatalog();
+}
+function renderInfoCatalog() {
+    const grid = $('info-grid'); if (!grid) return;
+    const q = normalizeText(($('info-search') || {}).value || '');
+    infoFiltered = infoCatalog.filter((it) => !q || normalizeText(it.rotulo + ' ' + it.artigo).includes(q));
+    const count = $('info-count');
+    if (count) count.textContent = infoCatalog.length ? `${infoFiltered.length} de ${infoCatalog.length} infográficos — um por conduta típica, penas conferidas no CPM vigente.` : 'Catálogo de infográficos indisponível no momento.';
+    grid.innerHTML = '';
+    let lastArt = null;
+    infoFiltered.forEach((it, idx) => {
+        if (it.artigo !== lastArt) {
+            const h = document.createElement('h3'); h.className = 'info-group-title'; h.textContent = `Art. ${it.artigo} do CPM`;
+            grid.appendChild(h); lastArt = it.artigo;
+        }
+        const card = document.createElement('button'); card.type = 'button'; card.className = 'info-card';
+        const img = document.createElement('img'); img.loading = 'lazy'; img.src = driveThumb(it.driveId, 400); img.alt = it.rotulo; card.appendChild(img);
+        const lab = document.createElement('span'); lab.className = 'info-card-label'; lab.textContent = it.rotulo; card.appendChild(lab);
+        card.addEventListener('click', () => openInfoViewer(idx));
+        grid.appendChild(card);
+    });
+}
+function openInfoViewer(idx) {
+    if (!infoFiltered.length) return;
+    infoPos = Math.max(0, Math.min(idx, infoFiltered.length - 1));
+    const it = infoFiltered[infoPos];
+    $('info-viewer-title').textContent = it.rotulo;
+    $('info-viewer-img').src = driveThumb(it.driveId, 1600);
+    $('btn-info-download').href = driveDownload(it.driveId);
+    $('info-viewer-pos').textContent = `${infoPos + 1} de ${infoFiltered.length} no filtro atual.`;
+    $('info-viewer').classList.remove('hidden');
+}
+function initInfoViewer() {
+    const close = $('btn-close-info-viewer'); if (close) close.addEventListener('click', () => $('info-viewer').classList.add('hidden'));
+    const prev = $('btn-info-prev'); if (prev) prev.addEventListener('click', () => openInfoViewer(infoPos - 1));
+    const next = $('btn-info-next'); if (next) next.addEventListener('click', () => openInfoViewer(infoPos + 1));
+    const search = $('info-search'); if (search) search.addEventListener('input', renderInfoCatalog);
+    document.addEventListener('keydown', (e) => {
+        if ($('info-viewer') && !$('info-viewer').classList.contains('hidden')) {
+            if (e.key === 'ArrowLeft') openInfoViewer(infoPos - 1);
+            if (e.key === 'ArrowRight') openInfoViewer(infoPos + 1);
+            if (e.key === 'Escape') $('info-viewer').classList.add('hidden');
+        }
+    });
+}
+
+/* Flashcards: frente = artigo; verso = texto + regência. D+1/D+7/D+15. */
+function flashState() { try { return JSON.parse(localStorage.getItem(CONFIG.flashKey) || '{}'); } catch (e) { return {}; } }
+function saveFlashState(s) { try { localStorage.setItem(CONFIG.flashKey, JSON.stringify(s)); } catch (e) { } }
+function flashDueList() {
+    const st = flashState(); const now = Date.now();
+    return Object.keys(LEGAL_ARTICLES).filter((k) => !st[k] || !st[k].due || st[k].due <= now);
+}
+let flashCurrent = null;
+let flashRevealed = false;
+function renderFlash() {
+    const box = $('flash-card'), actions = $('flash-actions'), count = $('flash-count');
+    if (!box || !actions) return;
+    const keys = Object.keys(LEGAL_ARTICLES);
+    const due = flashDueList();
+    if (count) count.textContent = `${due.length} artigo(s) para revisar agora, de ${keys.length} no baralho.`;
+    if (!flashCurrent || !due.includes(flashCurrent)) flashCurrent = due[0] || null;
+    flashRevealed = false;
+    actions.innerHTML = '';
+    if (!flashCurrent) { box.innerHTML = '<p class="doc-note">Baralho em dia: nenhum artigo vencido para revisão.</p>'; return; }
+    const a = LEGAL_ARTICLES[flashCurrent];
+    box.innerHTML = '';
+    const front = document.createElement('div'); front.className = 'flash-front';
+    front.innerHTML = `<span class="doc-badge">Artigo prioritário</span><h3>${a.title}</h3><p>Recite a conduta típica, a pena e a regência. Depois revele para conferir.</p>`;
+    box.appendChild(front);
+    const reveal = document.createElement('button'); reveal.type = 'button'; reveal.className = 'btn-version-action btn-visualizar'; reveal.textContent = 'Revelar verso';
+    reveal.addEventListener('click', () => {
+        if (flashRevealed) return; flashRevealed = true;
+        const back = document.createElement('div'); back.className = 'flash-back';
+        back.innerHTML = `<p><strong>Texto:</strong> ${a.texto}</p><p><strong>Regência:</strong> ${a.regencia}</p><p><strong>Jurisprudência:</strong> ${a.jurisprudencia}</p>`;
+        box.appendChild(back);
+        reveal.remove();
+        [['Errei — D+1', 1], ['Quase — D+7', 7], ['Acertei — D+15', 15]].forEach(([label, days]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-version-action btn-drive'; b.textContent = label;
+            b.addEventListener('click', () => {
+                const st = flashState(); st[flashCurrent] = { due: Date.now() + days * 86400000, last: label };
+                saveFlashState(st); flashCurrent = null; renderFlash();
+            });
+            actions.appendChild(b);
+        });
+    });
+    actions.appendChild(reveal);
 }
 
 /* ---------- Fila de aprovação de docentes ---------- */
@@ -435,7 +539,8 @@ function renderResumo() {
     if (upd) upd.textContent = 'DidáticaIA ' + CONFIG.platformVersion + ' · perfil: ' + (PROFILE_LABELS[type] || type);
     const estado = [
         'Plataforma <strong>' + CONFIG.platformVersion + '</strong> no ar (deploy verificado).',
-        'Infográficos Visual Law CPM: <strong>136/136</strong> publicados.',
+        'Infográficos Visual Law CPM: <strong>136/136</strong> publicados, com <a href="#infograficos">catálogo e leitor</a> nesta plataforma.',
+        'Materiais de edições anteriores e conteúdos sensíveis: restritos à coordenação.',
         'Banco de questões das provas: <strong>8 de 42</strong> (faltam 34).',
         'Docentes aprovados: <strong>' + approvedCount + '</strong>' + (isCoord && pending ? ' · <strong>' + pending + ' solicitação(ões) aguardando decisão</strong>' : '') + '.',
         'Professores PA-01 a PA-17: ainda incompletos.',
@@ -782,18 +887,32 @@ const UNIFORM_PROMPT = 'Militar da PMMG em serviço operacional, usando colete b
 const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente' };
 
 function normalizeText(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function isOldMaterial(item) {
+    // Materiais de edições anteriores (acervo 2026 e legados): somente coordenador.
+    const s = (item.name || '') + ' ' + (item.folder || '');
+    return /2026/.test(s) || /acervo|arquivo hist|legado|edi[çc][ãa]o anterior/i.test(s);
+}
+function isSensitiveMaterial(item) {
+    const folder = item.folder || '', name = item.name || '';
+    const root = (folder || name).slice(0, 2);
+    if (root === '07' || folder.startsWith('07')) return true;
+    if (/gabarito/i.test(name)) return true;
+    if (/prova/i.test(name) && !/proposta/i.test(name)) return true;
+    return false;
+}
 function defaultVisibility(item) {
     const folder = item.folder || '', name = item.name || '';
     const root = (folder || name).slice(0, 2);
-    if (root === '07' || folder.startsWith('07')) return 'coordenador';
-    if (/gabarito/i.test(name)) return 'coordenador';
+    // Piso rígido: antigo ou sensível nunca sai do coordenador.
+    if (isOldMaterial(item) || isSensitiveMaterial(item)) return 'coordenador';
     if (/manual do professor|caderno de media|plano de tutoria|guia de nivelamento/i.test(name)) return 'docente';
     if (/planos de aula/i.test(folder) || /caderno de planos de aula/i.test(name)) return 'docente';
-    if (/prova/i.test(name) && !/proposta/i.test(name)) return 'docente';
     if (['00', '04', '08', '09'].includes(root)) return 'docente';
     return 'todos';
 }
 function getVisibility(item) {
+    // O piso de antigo/sensível prevalece sobre qualquer ajuste manual.
+    if (isOldMaterial(item) || isSensitiveMaterial(item)) return 'coordenador';
     try { const ov = JSON.parse(localStorage.getItem(CONFIG.docVisKey) || '{}'); if (ov[item.id]) return ov[item.id]; } catch (e) { }
     return defaultVisibility(item);
 }
@@ -810,7 +929,7 @@ function editionOf(item) {
     if (/2027/.test(s)) return '2027';
     return 'geral';
 }
-function editionLabel(ed) { return ed === '2026' ? 'Acervo CFS 2026' : ed === '2027' ? 'CFS 2027' : 'Geral (2027)'; }
+function editionLabel(ed) { return ed === '2026' ? 'Edição anterior — só coordenador' : ed === '2027' ? 'CFS 2027' : 'Geral (2027)'; }
 
 function applyProfileUI(type) {
     const isCoord = type === 'coordenador';
@@ -852,7 +971,7 @@ function renderDocuments() {
         return !q || normalizeText(it.name + ' ' + it.folder).includes(q);
     });
     const count = $('doc-count');
-    if (count) count.textContent = `${items.length} documento(s) visível(is) para ${PROFILE_LABELS[profile] || profile} — de ${catalog.length} no catálogo do Drive. Pasta 07 (provas/gabaritos): ${profile === 'coordenador' ? 'visível' : 'oculta'}.`;
+    if (count) count.textContent = `${items.length} documento(s) visível(is) para ${PROFILE_LABELS[profile] || profile} — de ${catalog.length} no catálogo do Drive. Materiais de edições anteriores e conteúdos sensíveis (pasta 07, provas, gabaritos): ${profile === 'coordenador' ? 'visíveis só para você' : 'restritos à coordenação'}.`;
     grid.innerHTML = '';
     if (!items.length) { grid.innerHTML = '<p class="doc-note">Nenhum documento para este perfil/filtro.</p>'; return; }
     const isCoord = profile === 'coordenador';
@@ -1240,6 +1359,9 @@ function initUniform() {
 document.addEventListener('DOMContentLoaded', () => {
     initLogin();
     initFila();
+    initInfoViewer();
+    loadInfoCatalog();
+    renderFlash();
     loadApprovedDocentes().then(() => renderResumo());
     initVersionPanel();
     initTooltips();
