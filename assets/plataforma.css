@@ -641,3 +641,25 @@
 .flash-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-bottom: 0.9rem; }
 .flash-front h3 { margin: 0.5rem 0; }
 .flash-back { border-top: 1px dashed var(--border); margin-top: 0.9rem; padding-top: 0.9rem; }
+
+/* Card COPIAR INFO ATUAL */
+.copiar-info-card { border: 2px solid var(--accent, #b8860b); }
+.copiar-cenarios { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0; }
+.cenario-chip { padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--border, #999); background: transparent; cursor: pointer; font: inherit; }
+.cenario-chip.active { background: var(--accent, #b8860b); color: #fff; border-color: var(--accent, #b8860b); }
+.copiar-info-preview { white-space: pre-wrap; word-break: break-word; background: rgba(127,127,127,.08); padding: .8rem; border-radius: .5rem; font-size: .85rem; max-height: 320px; overflow: auto; }
+.copiar-info-btn { padding: .6rem 1.1rem; border-radius: .5rem; border: none; background: var(--accent, #b8860b); color: #fff; font-weight: 700; cursor: pointer; margin-top: .5rem; }
+.copiar-info-feedback { margin-left: .6rem; font-weight: 600; }
+
+/* Aulas — sequência com abertura por infográfico (v6.4) */
+.aulas-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.aulas-controls select { padding: .45rem .6rem; border-radius: 8px; }
+.aulas-nav-btn { padding: .45rem .9rem; border-radius: 8px; cursor: pointer; }
+.aulas-pos { font-weight: 600; min-width: 5.5rem; text-align: center; }
+.aulas-viewer { border: 1px solid rgba(128,128,128,.35); border-radius: 12px; padding: 1.2rem; }
+.aulas-kicker { text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; opacity: .75; margin: 0 0 .5rem; }
+.aulas-info img { max-width: 100%; height: auto; border-radius: 8px; }
+.aulas-info figcaption { margin-top: .4rem; font-size: .9rem; }
+.aulas-slide p { line-height: 1.55; }
+.aulas-notas { margin-top: 1rem; padding: .8rem; border-left: 4px solid #b8860b; background: rgba(184,134,11,.08); }
+.aulas-hint { opacity: .8; font-size: .92rem; }

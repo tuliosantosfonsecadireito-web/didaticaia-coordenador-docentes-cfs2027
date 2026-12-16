@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.3.2',
+    platformVersion: 'v6.4',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -221,6 +221,66 @@ async function loadInfoCatalog() {
         infoCatalog = Array.isArray(data.infograficos) ? data.infograficos : [];
     } catch (e) { infoCatalog = []; }
     renderInfoCatalog();
+    renderAulas();
+}
+
+/* ---------- Aulas: sequência com abertura por infográfico (v6.4) ---------- */
+let aulasData = null;
+let aulasDeck = 0;
+let aulasPos = 0;
+async function loadAulas() {
+    try {
+        const res = await fetch('assets/aulas-sequencia.json');
+        if (!res.ok) return;
+        aulasData = await res.json();
+    } catch (e) { aulasData = null; }
+    renderAulas();
+}
+function aulasSeq() {
+    return (aulasData && aulasData.decks[aulasDeck]) ? aulasData.decks[aulasDeck].sequencia : [];
+}
+function renderAulas() {
+    const sel = $('aulas-deck'), viewer = $('aulas-viewer'), pos = $('aulas-pos');
+    if (!sel || !viewer) return;
+    if (!aulasData) { viewer.innerHTML = '<p>Sequência de aulas indisponível no momento.</p>'; return; }
+    if (!sel.options.length) {
+        aulasData.decks.forEach((d, i) => {
+            const o = document.createElement('option'); o.value = i; o.textContent = d.nome; sel.appendChild(o);
+        });
+        sel.addEventListener('change', () => { aulasDeck = Number(sel.value); aulasPos = 0; renderAulas(); });
+        $('aulas-prev').addEventListener('click', () => { if (aulasPos > 0) { aulasPos--; renderAulas(); } });
+        $('aulas-next').addEventListener('click', () => { if (aulasPos < aulasSeq().length - 1) { aulasPos++; renderAulas(); } });
+        document.addEventListener('keydown', (e) => {
+            const sec = $('aulas'); if (!sec) return;
+            const r = sec.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
+            if (e.key === 'ArrowRight' && aulasPos < aulasSeq().length - 1) { aulasPos++; renderAulas(); }
+            if (e.key === 'ArrowLeft' && aulasPos > 0) { aulasPos--; renderAulas(); }
+        });
+    }
+    const seq = aulasSeq();
+    if (!seq.length) { viewer.innerHTML = '<p>Sem slides nesta unidade.</p>'; return; }
+    aulasPos = Math.max(0, Math.min(aulasPos, seq.length - 1));
+    const item = seq[aulasPos];
+    if (pos) pos.textContent = (aulasPos + 1) + ' de ' + seq.length;
+    const type = currentUser.type || 'discente';
+    if (item.tipo === 'infografico') {
+        const infos = item.infograficos.map((inf) => {
+            const cat = infoCatalog.find((c) => c.driveId === inf.driveId);
+            const rotulo = cat ? cat.rotulo : inf.arquivo.replace(/_/g, ' ').replace(/\.jpg$/, '');
+            return '<figure class="aulas-info"><img src="' + driveThumb(inf.driveId, 1200) + '" alt="' + rotulo + '">' +
+                '<figcaption>' + rotulo + ' · <a href="' + driveDownload(inf.driveId) + '" target="_blank" rel="noopener">baixar</a></figcaption></figure>';
+        }).join('');
+        viewer.innerHTML = '<div class="aulas-open"><p class="aulas-kicker">Abertura do crime · Art. ' + item.artigo + ' do CPM</p>' +
+            '<h3>Art. ' + item.artigo + ' — infográfico Visual Law</h3>' + infos +
+            '<p class="aulas-hint">Observe a cena, a conduta típica e a pena. Avance para os slides do conteúdo.</p></div>';
+        return;
+    }
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const corpo = item.corpo.split(/\n\s*\n/).map((p) => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+    const notas = (type !== 'discente' && item.notas) ? '<aside class="aulas-notas"><strong>Notas do apresentador:</strong> ' + esc(item.notas) + '</aside>' : '';
+    viewer.innerHTML = '<article class="aulas-slide"><p class="aulas-kicker">' + aulasData.decks[aulasDeck].nome + ' · Slide ' + item.n + (item.modulo ? ' · Módulo ' + String(item.modulo).padStart(2, '0') : '') + '</p>' +
+        corpo + notas + '</article>';
 }
 function renderInfoCatalog() {
     const grid = $('info-grid'); if (!grid) return;
@@ -544,13 +604,14 @@ function renderResumo() {
         'Plataforma <strong>' + CONFIG.platformVersion + '</strong> no ar (deploy verificado).',
         'Infográficos Visual Law CPM: <strong>136/136</strong> publicados, com <a href="#infograficos">catálogo e leitor</a> nesta plataforma.',
         'Materiais de edições anteriores e conteúdos sensíveis: restritos à coordenação.',
-        'Banco de questões das provas: <strong>8 de 42</strong> (faltam 34).',
+        'Banco de questões das provas: <strong>42 de 42</strong> inseridas e auditadas (IEPM 008/2024), em revisão para publicação.',
         'Docentes aprovados: <strong>' + approvedCount + '</strong>' + (isCoord && pending ? ' · <strong>' + pending + ' solicitação(ões) aguardando decisão</strong>' : '') + '.',
         'Professores PA-01 a PA-17: ainda incompletos.',
     ];
     const decisoes = isCoord ? [
         pending ? '<a href="#fila-aprovacao">Decidir ' + pending + ' cadastro(s) de docente na fila de aprovação</a>.' : 'Fila de aprovação de docentes: nenhuma solicitação aguardando.',
-        'Completar o banco de questões (34 restantes: 3 provas × 14, com 3 fáceis, 7 médias e 4 difíceis cada).',
+        'Aval e publicação das 42 questões (3 provas × 14, 3 fáceis, 7 médias e 4 difíceis cada).',
+        'Enviar o site e os materiais à Supervisão de Ensino da EFAS (a vigia de cadastros ativa a partir do envio).',
         'Completar os professores PA-01 a PA-17.',
         'Após aprovar docentes, publicar a lista atualizada para o acesso valer.',
     ] : type === 'docente' ? [
@@ -580,10 +641,102 @@ function renderResumo() {
     ];
     box.innerHTML =
         resumoCard('Estado atual', estado) +
+        (isCoord ? copiarInfoCard() : '') +
         resumoCard(isCoord ? 'Decisões pendentes' : 'Seu próximo passo', decisoes) +
         resumoCard('Prazos e regras', prazos) +
         resumoCard('Números-chave', numeros) +
         resumoCard('Links principais', links);
+    if (isCoord) bindCopiarInfo();
+}
+
+/* ---------- Card COPIAR INFO ATUAL (coordenador) ---------- */
+let copiarCenario = 'atual';
+function copiarInfoTexto() {
+    const fila = getFila();
+    const pending = fila.filter((d) => d.status === 'pendente').length;
+    const approvedLocal = fila.filter((d) => d.status === 'aprovado').length;
+    const approvedCount = approvedDocentesCache ? approvedDocentesCache.length : approvedLocal;
+    const hoje = new Date();
+    const data = String(hoje.getDate()).padStart(2, '0') + '/' + String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
+    const meses = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+    const mesAtual = meses[hoje.getMonth()] + ' DE ' + hoje.getFullYear();
+    if (copiarCenario === 'jan2027') {
+        return [
+            'Coordenação DPM — CFS 2027',
+            '',
+            'CENÁRIO PROSPECTIVO — JANEIRO DE 2027',
+            '(projeção com as informações disponíveis hoje)',
+            '',
+            'ESTADO PROJETADO',
+            '- Site DidáticaIA e materiais de Direito Penal Militar enviados à Supervisão de Ensino da EFAS.',
+            '- Vigia horária de cadastros de docentes ativa a partir do envio (avisos no aplicativo, WhatsApp e e-mail).',
+            '- Banco de 42 questões auditado pela IEPM 008/2024 e publicado para as 3 provas (14 questões cada).',
+            '- Docentes dos PA-01 a PA-17 sendo definidos pela fila de aprovação.',
+            '',
+            'PRÓXIMOS PASSOS',
+            '- Apreciar eventuais ajustes pedidos pela Supervisão de Ensino.',
+            '- Concluir a definição dos docentes e publicar a lista aprovada.',
+            '- Preparar o início das aulas do CFS 2027 (30 h/a, PA-01 a PA-17).',
+            '',
+            'Atualizado em ' + data,
+        ].join('\n');
+    }
+    return [
+        'Coordenação DPM — CFS 2027',
+        '',
+        'ESTADO ATUAL — ' + mesAtual,
+        '- Banco de questões: 42 de 42 inseridas e auditadas pela IEPM 008/2024 (3 provas de 14; 3 fáceis, 7 médias, 4 difíceis), aguardando publicação.',
+        '- Fila de aprovação de docentes: ' + pending + ' solicitação(ões) aguardando decisão; ' + approvedCount + ' docente(s) aprovado(s).',
+        '- Infográficos Visual Law CPM: 136/136 publicados, com catálogo e leitor na plataforma.',
+        '- Plataformas fundidas: espaço de coordenação (produção e revisão) + site DidáticaIA (face pública); materiais antigos e sensíveis restritos à coordenação.',
+        '',
+        'PRÓXIMOS PASSOS',
+        '- Aval e publicação das 42 questões.',
+        '- Envio do site e dos materiais à Supervisão de Ensino da EFAS.',
+        '- Ativação da vigia de cadastros de docentes a partir do envio.',
+        '- Definição dos docentes dos PA-01 a PA-17 pela fila de aprovação.',
+        '',
+        'Atualizado em ' + data,
+    ].join('\n');
+}
+function copiarInfoCard() {
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return '<div class="resumo-card copiar-info-card"><h3>Mensagem de atualização</h3>' +
+        '<div class="copiar-cenarios">' +
+        '<button type="button" class="cenario-chip' + (copiarCenario === 'atual' ? ' active' : '') + '" data-cenario="atual">Mês atual</button>' +
+        '<button type="button" class="cenario-chip' + (copiarCenario === 'jan2027' ? ' active' : '') + '" data-cenario="jan2027">Janeiro de 2027</button>' +
+        '</div>' +
+        '<pre id="copiar-info-preview" class="copiar-info-preview">' + esc(copiarInfoTexto()) + '</pre>' +
+        '<button type="button" id="copiar-info-btn" class="copiar-info-btn">COPIAR INFO ATUAL</button>' +
+        '<span id="copiar-info-feedback" class="copiar-info-feedback" aria-live="polite"></span></div>';
+}
+function bindCopiarInfo() {
+    document.querySelectorAll('.cenario-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            copiarCenario = chip.getAttribute('data-cenario');
+            renderResumo();
+        });
+    });
+    const btn = $('copiar-info-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+        const texto = copiarInfoTexto();
+        const fb = $('copiar-info-feedback');
+        try {
+            await navigator.clipboard.writeText(texto);
+            if (fb) fb.textContent = 'Copiado!';
+        } catch (e) {
+            const pre = $('copiar-info-preview');
+            if (pre) {
+                const range = document.createRange();
+                range.selectNodeContents(pre);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            }
+            if (fb) fb.textContent = 'Texto selecionado — copie com Ctrl+C.';
+        }
+    });
 }
 
 /* ---------- Login ---------- */
@@ -1364,6 +1517,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initFila();
     initInfoViewer();
     loadInfoCatalog();
+    loadAulas();
     renderFlash();
     loadApprovedDocentes().then(() => renderResumo());
     initVersionPanel();
