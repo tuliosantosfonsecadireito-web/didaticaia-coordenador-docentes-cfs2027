@@ -22,6 +22,10 @@ const CONFIG = {
     docVisKey: 'didaticaia_doc_vis_v1',
     editorDocsKey: 'didaticaia_editor_docs_v1',
     recursosKey: 'didaticaia_recursos_v1',
+    filaKey: 'didaticaia_fila_docentes_v1',
+    docentesAprovadosUrl: 'assets/docentes-aprovados.json',
+    coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
+    platformVersion: 'v6.2',
     minPasswordLength: 6,
     minNumberLength: 5,
 };
@@ -40,6 +44,7 @@ const LEGAL_ARTICLES = window.LEGAL_ARTICLES_DB || {
 
 /* ---------- Estado ---------- */
 let currentUser = { type: '', number: '', name: '' };
+let approvedDocentesCache = null; // lista publicada (assets/docentes-aprovados.json)
 let currentVersion = 'v1';
 let isAuthenticating = false;
 let toastTimer = null;
@@ -184,9 +189,293 @@ function restoreSession() {
         const raw = localStorage.getItem(CONFIG.sessionKey) || sessionStorage.getItem(CONFIG.sessionKey);
         if (!raw) return false;
         const saved = JSON.parse(raw);
-        if (saved && saved.name) { enterPortal(saved); return true; }
+        if (saved && saved.name) {
+            if (saved.type === 'docente') {
+                // Sessão de docente só é restaurada se o cadastro seguir aprovado.
+                findApprovedDocente(saved.number).then((approved) => {
+                    if (approved) enterPortal(saved);
+                    else { try { localStorage.removeItem(CONFIG.sessionKey); sessionStorage.removeItem(CONFIG.sessionKey); } catch (e) { } showLoginFeedback('Seu cadastro de docente não consta mais como aprovado. Procure a coordenação.', 'error'); }
+                });
+                return true;
+            }
+            enterPortal(saved);
+            return true;
+        }
     } catch (e) { /* ignora sessão inválida */ }
     return false;
+}
+
+/* ---------- Fila de aprovação de docentes ---------- */
+function paOptions() {
+    const opts = ['A definir'];
+    for (let i = 1; i <= 17; i++) opts.push('PA-' + String(i).padStart(2, '0'));
+    return opts;
+}
+function fillPaSelects() {
+    ['req-pa', 'fila-manual-pa'].forEach((id) => {
+        const sel = $(id); if (!sel) return;
+        sel.innerHTML = '';
+        paOptions().forEach((p) => {
+            const o = document.createElement('option');
+            o.value = p; o.textContent = p === 'A definir' ? (id === 'req-pa' ? 'A definir com a coordenação' : 'PA a definir') : p;
+            sel.appendChild(o);
+        });
+    });
+}
+function getFila() {
+    try { return JSON.parse(localStorage.getItem(CONFIG.filaKey) || '[]'); } catch (e) { return []; }
+}
+function setFila(items) {
+    try { localStorage.setItem(CONFIG.filaKey, JSON.stringify(items)); } catch (e) { }
+}
+function normalizeNumber(n) { return String(n || '').replace(/\D/g, ''); }
+function filaFind(number) {
+    const num = normalizeNumber(number);
+    return getFila().find((d) => normalizeNumber(d.numero) === num) || null;
+}
+async function loadApprovedDocentes(force = false) {
+    if (approvedDocentesCache && !force) return approvedDocentesCache;
+    try {
+        const resp = await fetch(CONFIG.docentesAprovadosUrl + '?v=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        approvedDocentesCache = Array.isArray(data.docentes) ? data.docentes : [];
+    } catch (e) {
+        // Sem lista publicada acessível: vale apenas o que a coordenação aprovou neste navegador.
+        approvedDocentesCache = getFila().filter((d) => d.status === 'aprovado')
+            .map((d) => ({ numero: d.numero, nome: d.nome, pa: d.pa, status: 'ativo' }));
+    }
+    return approvedDocentesCache;
+}
+async function findApprovedDocente(number) {
+    const num = normalizeNumber(number);
+    const list = await loadApprovedDocentes();
+    const hit = list.find((d) => normalizeNumber(d.numero) === num && (d.status || 'ativo') === 'ativo');
+    if (hit) return hit;
+    // Aprovado neste navegador, ainda não publicado: reconhece para não travar o fluxo local.
+    const local = filaFind(num);
+    if (local && local.status === 'aprovado') return { numero: local.numero, nome: local.nome, pa: local.pa, status: 'ativo', local: true };
+    return null;
+}
+function buildRequestText(req) {
+    return [
+        'SOLICITAÇÃO DE CADASTRO — DOCENTE DPM CFS 2027 (DidáticaIA)',
+        'Nome: ' + req.nome,
+        'Nº PM: ' + req.numero,
+        'E-mail: ' + req.email,
+        'PA pretendido: ' + req.pa,
+        'Justificativa: ' + (req.justificativa || '—'),
+        'Data da solicitação: ' + new Date(req.data).toLocaleString('pt-BR'),
+    ].join('\n');
+}
+function parseRequestText(text) {
+    const grab = (re) => { const m = String(text || '').match(re); return m ? m[1].trim() : ''; };
+    const nome = grab(/Nome:\s*(.+)/i);
+    const numero = normalizeNumber(grab(/(?:N[ºo°.]?\s*PM|Número PM|Numero PM):\s*([\d.\-]+)/i));
+    const email = grab(/E-?mail:\s*(\S+)/i);
+    const pa = grab(/PA pretendido:\s*(.+)/i) || 'A definir';
+    const justificativa = grab(/Justificativa:\s*(.+)/i);
+    if (!nome || !numero) return null;
+    return { nome, numero, email, pa, justificativa: justificativa === '—' ? '' : justificativa };
+}
+function addToFila(req) {
+    const items = getFila();
+    const existing = items.find((d) => normalizeNumber(d.numero) === normalizeNumber(req.numero));
+    if (existing) {
+        Object.assign(existing, req, { status: existing.status === 'aprovado' ? 'aprovado' : 'pendente', data: req.data || existing.data });
+        setFila(items);
+        return existing;
+    }
+    const entry = Object.assign({ id: 'doc-' + Date.now() + '-' + Math.floor(Math.random() * 1e4), status: 'pendente', data: new Date().toISOString() }, req);
+    items.push(entry);
+    setFila(items);
+    return entry;
+}
+function setFilaStatus(id, status) {
+    const items = getFila();
+    const it = items.find((d) => d.id === id);
+    if (!it) return;
+    it.status = status;
+    it.decisaoData = new Date().toISOString();
+    setFila(items);
+    renderFila();
+    renderResumo();
+}
+function filaItemHtml(d, actions) {
+    const when = d.data ? new Date(d.data).toLocaleString('pt-BR') : '—';
+    return '<div class="fila-item"><div class="fila-item-main"><strong>' + escapeHtml(d.nome) + '</strong>' +
+        '<span class="doc-folder">Nº PM ' + escapeHtml(d.numero) + (d.email ? ' · ' + escapeHtml(d.email) : '') + ' · ' + escapeHtml(d.pa || 'A definir') + '</span>' +
+        (d.justificativa ? '<span class="doc-note">' + escapeHtml(d.justificativa) + '</span>' : '') +
+        '<span class="doc-folder">Solicitado em ' + escapeHtml(when) + '</span></div>' +
+        '<div class="fila-item-actions">' + actions + '</div></div>';
+}
+function renderFila() {
+    const pendingEl = $('fila-pending'), approvedEl = $('fila-approved');
+    if (!pendingEl || !approvedEl) return;
+    const items = getFila();
+    const pending = items.filter((d) => d.status === 'pendente');
+    const approved = items.filter((d) => d.status === 'aprovado');
+    const rejected = items.filter((d) => d.status === 'rejeitado');
+    const pc = $('fila-pending-count'), ac = $('fila-approved-count');
+    if (pc) pc.textContent = '(' + pending.length + ')';
+    if (ac) ac.textContent = '(' + approved.length + ')';
+    pendingEl.innerHTML = pending.length
+        ? pending.map((d) => filaItemHtml(d,
+            '<button type="button" class="btn-version-action btn-visualizar" data-fila-approve="' + d.id + '">Aprovar</button>' +
+            '<button type="button" class="btn-version-action btn-pdf" data-fila-reject="' + d.id + '">Rejeitar</button>')).join('')
+        : '<p class="doc-note">Nenhuma solicitação aguardando decisão.</p>';
+    approvedEl.innerHTML = approved.length
+        ? approved.map((d) => filaItemHtml(d,
+            '<button type="button" class="btn-version-action btn-pdf" data-fila-revoke="' + d.id + '">Revogar</button>')).join('')
+        : '<p class="doc-note">Nenhum docente aprovado ainda nesta fila.</p>';
+    if (rejected.length) {
+        approvedEl.innerHTML += '<p class="doc-note">Rejeitados: ' + rejected.map((d) => escapeHtml(d.nome) + ' (Nº PM ' + escapeHtml(d.numero) + ')').join('; ') + '.</p>';
+    }
+    pendingEl.querySelectorAll('[data-fila-approve]').forEach((b) => b.addEventListener('click', () => { setFilaStatus(b.getAttribute('data-fila-approve'), 'aprovado'); showToast('Docente aprovado. Gere e publique a lista atualizada.', 'success'); }));
+    pendingEl.querySelectorAll('[data-fila-reject]').forEach((b) => b.addEventListener('click', () => { setFilaStatus(b.getAttribute('data-fila-reject'), 'rejeitado'); showToast('Solicitação rejeitada.', 'info'); }));
+    approvedEl.querySelectorAll('[data-fila-revoke]').forEach((b) => b.addEventListener('click', () => { setFilaStatus(b.getAttribute('data-fila-revoke'), 'pendente'); showToast('Aprovação revogada: voltou para a fila. Republique a lista.', 'info'); }));
+}
+function buildApprovedJson() {
+    const approved = getFila().filter((d) => d.status === 'aprovado')
+        .map((d) => ({ numero: normalizeNumber(d.numero), nome: d.nome, pa: d.pa || 'A definir', status: 'ativo' }));
+    return JSON.stringify({ atualizado: new Date().toISOString().slice(0, 10), docentes: approved }, null, 2);
+}
+function initFila() {
+    fillPaSelects();
+    const toggle = $('btn-request-toggle'), panel = $('request-form');
+    if (toggle && panel) {
+        toggle.addEventListener('click', () => {
+            const open = panel.classList.toggle('hidden') === false;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { const n = $('req-name'); if (n) n.focus(); }
+        });
+    }
+    const form = $('request-form');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = ($('req-name').value || '').trim();
+            const numero = normalizeNumber($('req-number').value);
+            const email = ($('req-email').value || '').trim();
+            const pa = $('req-pa').value;
+            const justificativa = ($('req-note').value || '').trim();
+            const fb = $('request-feedback');
+            const showFb = (msg, type) => { if (fb) { fb.hidden = !msg; fb.className = 'login-feedback login-feedback--' + type; fb.textContent = msg; } };
+            let ok = true;
+            ok = setFieldError('req-name', 'error-req-name', nome ? '' : 'Informe o nome completo.') && ok;
+            ok = setFieldError('req-number', 'error-req-number', numero.length >= CONFIG.minNumberLength ? '' : 'Informe o número PM (só dígitos).') && ok;
+            ok = setFieldError('req-email', 'error-req-email', /.+@.+\..+/.test(email) ? '' : 'Informe um e-mail válido.') && ok;
+            if (!ok) { showFb('Verifique os campos destacados.', 'error'); return; }
+            const req = addToFila({ nome, numero, email, pa, justificativa, data: new Date().toISOString() });
+            const text = buildRequestText(req);
+            const out = $('request-output'), txt = $('request-text'), mail = $('request-mailto');
+            if (out) out.classList.remove('hidden');
+            if (txt) txt.value = text;
+            if (mail) mail.href = 'mailto:' + CONFIG.coordEmail + '?subject=' + encodeURIComponent('Solicitação de cadastro de docente — DPM CFS 2027 — ' + nome) + '&body=' + encodeURIComponent(text);
+            showFb('Solicitação registrada. Envie-a à coordenação pelo e-mail ou copie o texto. O acesso de docente é liberado após a aprovação e a publicação da lista.', 'success');
+            showToast('Solicitação de cadastro registrada.', 'success');
+        });
+    }
+    const copyBtn = $('btn-request-copy');
+    if (copyBtn) copyBtn.addEventListener('click', async () => {
+        const txt = $('request-text');
+        try { await navigator.clipboard.writeText(txt.value); showToast('Solicitação copiada.', 'success'); }
+        catch (e) { txt.select(); showToast('Selecione e copie o texto da solicitação.', 'info'); }
+    });
+    const importBtn = $('btn-fila-import');
+    if (importBtn) importBtn.addEventListener('click', () => {
+        const parsed = parseRequestText($('fila-import').value);
+        const fb = $('fila-feedback');
+        if (!parsed) { if (fb) fb.textContent = 'Não consegui ler nome e Nº PM do texto colado. Confira o formato ou use o cadastro manual.'; return; }
+        addToFila(parsed);
+        $('fila-import').value = '';
+        if (fb) fb.textContent = 'Solicitação de ' + parsed.nome + ' importada para a fila.';
+        renderFila(); renderResumo();
+    });
+    const addBtn = $('btn-fila-add');
+    if (addBtn) addBtn.addEventListener('click', () => {
+        const nome = ($('fila-manual-name').value || '').trim();
+        const numero = normalizeNumber($('fila-manual-number').value);
+        const email = ($('fila-manual-email').value || '').trim();
+        const pa = $('fila-manual-pa').value;
+        const fb = $('fila-feedback');
+        if (!nome || numero.length < CONFIG.minNumberLength) { if (fb) fb.textContent = 'Informe nome completo e Nº PM válido para adicionar à fila.'; return; }
+        addToFila({ nome, numero, email, pa, justificativa: '', data: new Date().toISOString() });
+        $('fila-manual-name').value = ''; $('fila-manual-number').value = ''; $('fila-manual-email').value = '';
+        if (fb) fb.textContent = nome + ' adicionado(a) à fila de aprovação.';
+        renderFila(); renderResumo();
+    });
+    const exportBtn = $('btn-fila-export');
+    if (exportBtn) exportBtn.addEventListener('click', () => { $('fila-export').value = buildApprovedJson(); showToast('Lista aprovada gerada. Copie e publique no repositório.', 'success'); });
+    const filaCopy = $('btn-fila-copy');
+    if (filaCopy) filaCopy.addEventListener('click', async () => {
+        const out = $('fila-export');
+        if (!out.value) out.value = buildApprovedJson();
+        try { await navigator.clipboard.writeText(out.value); showToast('Lista aprovada copiada.', 'success'); }
+        catch (e) { out.select(); showToast('Selecione e copie a lista gerada.', 'info'); }
+    });
+    renderFila();
+}
+
+/* ---------- Resumo geral ---------- */
+function resumoCard(title, items) {
+    return '<div class="resumo-card"><h3>' + escapeHtml(title) + '</h3><ul>' +
+        items.map((i) => '<li>' + i + '</li>').join('') + '</ul></div>';
+}
+function renderResumo() {
+    const box = $('resumo-content');
+    if (!box) return;
+    const type = currentUser.type || 'discente';
+    const isCoord = type === 'coordenador';
+    const fila = getFila();
+    const pending = fila.filter((d) => d.status === 'pendente').length;
+    const approvedLocal = fila.filter((d) => d.status === 'aprovado').length;
+    const approvedCount = approvedDocentesCache ? approvedDocentesCache.length : approvedLocal;
+    const upd = $('resumo-updated');
+    if (upd) upd.textContent = 'DidáticaIA ' + CONFIG.platformVersion + ' · perfil: ' + (PROFILE_LABELS[type] || type);
+    const estado = [
+        'Plataforma <strong>' + CONFIG.platformVersion + '</strong> no ar (deploy verificado).',
+        'Infográficos Visual Law CPM: <strong>136/136</strong> publicados.',
+        'Banco de questões das provas: <strong>8 de 42</strong> (faltam 34).',
+        'Docentes aprovados: <strong>' + approvedCount + '</strong>' + (isCoord && pending ? ' · <strong>' + pending + ' solicitação(ões) aguardando decisão</strong>' : '') + '.',
+        'Professores PA-01 a PA-17: ainda incompletos.',
+    ];
+    const decisoes = isCoord ? [
+        pending ? '<a href="#fila-aprovacao">Decidir ' + pending + ' cadastro(s) de docente na fila de aprovação</a>.' : 'Fila de aprovação de docentes: nenhuma solicitação aguardando.',
+        'Completar o banco de questões (34 restantes: 3 provas × 14, com 3 fáceis, 7 médias e 4 difíceis cada).',
+        'Completar os professores PA-01 a PA-17.',
+        'Após aprovar docentes, publicar a lista atualizada para o acesso valer.',
+    ] : type === 'docente' ? [
+        'Conferir seu PA e os materiais do seu plano em <a href="#documentos">Documentos</a>.',
+        'Estudar as <a href="#fichas">fichas por artigo</a> com questões formativas.',
+        'Provas e gabaritos (pasta 07) são restritos ao coordenador.',
+    ] : [
+        'Estudar pelas <a href="#fichas">fichas por artigo</a> e pelos <a href="#decks">decks de slides</a>.',
+        'A <a href="#apostila-section">apostila</a> reúne o material completo do componente.',
+        'Notas de aula dos docentes e provas não são exibidas ao discente.',
+    ];
+    const prazos = [
+        'CFS 2027 · DPM: 30 h/a em 17 planos de aula (PA-01 a PA-17).',
+        'Banco de 42 questões fechado antes da aplicação das 3 provas restritas.',
+        'Cadastro de docente: acesso liberado após aprovação da coordenação e publicação da lista.',
+    ];
+    const numeros = [
+        '<strong>30 h/a</strong> · <strong>17</strong> planos (PA-01–PA-17)',
+        '<strong>136</strong> infográficos · <strong>15</strong> decks · <strong>5</strong> versões de slides',
+        '<strong>42</strong> questões (meta) · <strong>60</strong> questões no Simulado Espelho',
+        '<strong>' + approvedCount + '</strong> docente(s) aprovado(s)',
+    ];
+    const links = [
+        '<a href="#documentos">Documentos do Drive</a> · <a href="#fichas">Fichas & Questões</a>',
+        '<a href="#decks">Slides</a> · <a href="#apostila-section">Apostila</a> · <a href="#temas">Temas</a>',
+        isCoord ? '<a href="#fila-aprovacao">Fila de aprovação</a> · <a href="#editor-section">Editor do Coordenador</a> · <a href="#recursos">Ata de Recursos</a>' : '<a href="#galeria">Galeria</a> · <a href="#animacoes">Animações</a>',
+    ];
+    box.innerHTML =
+        resumoCard('Estado atual', estado) +
+        resumoCard(isCoord ? 'Decisões pendentes' : 'Seu próximo passo', decisoes) +
+        resumoCard('Prazos e regras', prazos) +
+        resumoCard('Números-chave', numeros) +
+        resumoCard('Links principais', links);
 }
 
 /* ---------- Login ---------- */
@@ -213,16 +502,43 @@ function handleLoginSubmit(event) {
     setButtonLoading(btnLogin, true, 'Autenticando…');
     showLoginFeedback('Autenticando suas credenciais. Aguarde…', 'info');
 
-    // Autenticação local (substituir por chamada ao backend quando disponível)
-    setTimeout(() => {
+    // Autenticação local (substituir por chamada ao backend quando disponível).
+    // Docente: somente com cadastro aprovado pela coordenação (lista publicada).
+    setTimeout(async () => {
+        const labels = { coordenador: 'Nº PM Coordenador', docente: 'Nº PM Docente', discente: 'Nº PM Discente' };
+        const finalType = labels[type] ? type : 'discente';
+        if (finalType === 'docente') {
+            const approved = await findApprovedDocente(number);
+            if (!approved) {
+                isAuthenticating = false;
+                setButtonLoading(btnLogin, false);
+                const local = filaFind(number);
+                const msg = local && local.status === 'pendente'
+                    ? 'Seu cadastro de docente está aguardando aprovação da coordenação. Você será liberado após a aprovação e a publicação da lista.'
+                    : local && local.status === 'rejeitado'
+                        ? 'Seu cadastro de docente não foi aprovado. Procure a coordenação do componente para esclarecimentos.'
+                        : 'Cadastro de docente não encontrado na lista aprovada. Solicite o cadastro no botão "Solicitar cadastro de docente" abaixo e aguarde a aprovação da coordenação.';
+                showLoginFeedback(msg, 'error');
+                const card = document.querySelector('.login-card');
+                if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+                const toggle = $('btn-request-toggle'), panel = $('request-form');
+                if (toggle && panel && panel.classList.contains('hidden')) toggle.click();
+                const rn = $('req-number'); if (rn) rn.value = number;
+                return;
+            }
+            isAuthenticating = false;
+            setButtonLoading(btnLogin, false);
+            showLoginFeedback('Cadastro aprovado localizado. Redirecionando…', 'success');
+            enterPortal({ type: 'docente', number, name: approved.nome || labels.docente }, { remember });
+            return;
+        }
         isAuthenticating = false;
         setButtonLoading(btnLogin, false);
         showLoginFeedback('Autenticação realizada com sucesso. Redirecionando…', 'success');
-        const labels = { coordenador: 'Nº PM Coordenador', docente: 'Nº PM Docente', discente: 'Nº PM Discente' };
         enterPortal({
-            type: labels[type] ? type : 'docente',
+            type: finalType,
             number,
-            name: labels[type] || 'Nº PM Docente',
+            name: labels[finalType],
         }, { remember });
     }, 900);
 }
@@ -504,9 +820,13 @@ function applyProfileUI(type) {
     const navRec = $('nav-recursos'), recSection = $('recursos');
     if (navRec) navRec.classList.toggle('hidden', !isCoord);
     if (recSection) recSection.classList.toggle('hidden', !isCoord);
+    const navFila = $('nav-fila'), filaSection = $('fila-aprovacao');
+    if (navFila) navFila.classList.toggle('hidden', !isCoord);
+    if (filaSection) filaSection.classList.toggle('hidden', !isCoord);
     renderDocuments();
     renderFichas();
-    if (isCoord) { renderEditorSavedList(); renderRecursos(); }
+    renderResumo();
+    if (isCoord) { renderEditorSavedList(); renderRecursos(); renderFila(); }
 }
 
 function renderDocuments() {
@@ -919,6 +1239,8 @@ function initUniform() {
 /* ---------- Inicialização ---------- */
 document.addEventListener('DOMContentLoaded', () => {
     initLogin();
+    initFila();
+    loadApprovedDocentes().then(() => renderResumo());
     initVersionPanel();
     initTooltips();
     initApostila();
