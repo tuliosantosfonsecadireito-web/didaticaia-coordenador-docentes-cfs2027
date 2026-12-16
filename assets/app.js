@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.6',
+    platformVersion: 'v6.7',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -230,7 +230,7 @@ async function loadInfoCatalog() {
     renderAulas();
 }
 
-/* ---------- Aulas: sequência com abertura por infográfico (v6.6) ---------- */
+/* ---------- Aulas: sequência com abertura por infográfico (v6.7) ---------- */
 let aulasData = null;
 let aulasDeck = 0;
 let aulasPos = 0;
@@ -250,9 +250,7 @@ function renderAulas() {
     if (!sel || !viewer) return;
     if (!aulasData) { viewer.innerHTML = '<p>Sequência de aulas indisponível no momento.</p>'; return; }
     if (!sel.options.length) {
-        const vitrine = (currentUser.type || '') === 'visitante';
         aulasData.decks.forEach((d, i) => {
-            if (vitrine && i > 0) return;
             const o = document.createElement('option'); o.value = i; o.textContent = d.nome; sel.appendChild(o);
         });
         sel.addEventListener('change', () => { aulasDeck = Number(sel.value); aulasPos = 0; renderAulas(); });
@@ -850,21 +848,6 @@ function initLogin() {
         });
     }
 
-    // Acesso de demonstração (com estado de carregamento)
-    const btnDemo = $('btn-demo');
-    if (btnDemo) {
-        btnDemo.addEventListener('click', () => {
-            if (isAuthenticating) return;
-            isAuthenticating = true;
-            setButtonLoading(btnDemo, true, 'Abrindo a vitrine…');
-            setTimeout(() => {
-                isAuthenticating = false;
-                setButtonLoading(btnDemo, false);
-                enterPortal({ type: 'visitante', number: '', name: 'Visitante (vitrine)' }, { persist: false });
-            }, 600);
-        });
-    }
-
     // Esqueci minha senha
     const forgot = $('forgot-link');
     const forgotPanel = $('forgot-panel');
@@ -1073,7 +1056,7 @@ function initApostila() {
 
 /* ---------- Plataforma unificada: documentos, editor e fardamento ---------- */
 const UNIFORM_PROMPT = 'Militar da PMMG em serviço operacional, usando colete balístico preto SOBRE camisa de combate (combat shirt) caqui/areia de manga longa, gola alta com zíper frontal curto, painéis laterais pretos sob as axilas, bolso no braço com velcro e insígnia no ombro, calça caqui de combate com bolsos cargo, cinto preto e boné preto com inscrição PMMG. Nunca camisa social, camiseta ou boina sob o colete. Fardamento idêntico ao da foto de referência institucional.';
-const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente', visitante: 'Visitante (vitrine)' };
+const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente' };
 
 function normalizeText(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function isOldMaterial(item) {
@@ -1122,19 +1105,6 @@ function editionLabel(ed) { return ed === '2026' ? 'Edição anterior — só co
 
 function applyProfileUI(type) {
     const isCoord = type === 'coordenador';
-    const isVitrine = type === 'visitante';
-    document.body.classList.toggle('profile-visitante', isVitrine);
-    // Vitrine pública: só infográficos e amostra de aulas. Nada de documentos,
-    // fichas/questões, treino, slides com download, resumo, editor, fila ou ata.
-    const vitrineSections = ['resumo-geral', 'documentos', 'fichas', 'treino', 'decks', 'fardamento', 'galeria', 'animacoes', 'temas', 'tooltips', 'apostila-section'];
-    vitrineSections.forEach((id) => { const el = $(id); if (el) el.classList.toggle('hidden', isVitrine); });
-    document.querySelectorAll('.portal-nav .nav-link, .portal-nav .nav-btn').forEach((a) => {
-        const href = a.getAttribute('href') || '';
-        a.classList.toggle('hidden', isVitrine && !['#infograficos', '#aulas'].includes(href));
-    });
-    document.querySelectorAll('[data-vitrine-hide]').forEach((el) => el.classList.toggle('hidden', isVitrine));
-    const vn = $('vitrine-note'); if (vn) vn.classList.toggle('hidden', !isVitrine);
-    if (isVitrine) { renderAulas(); return; }
     const navEditor = $('nav-editor'), editor = $('editor-section');
     if (navEditor) navEditor.classList.toggle('hidden', !isCoord);
     if (editor) editor.classList.toggle('hidden', !isCoord);
