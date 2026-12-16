@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.3.1',
+    platformVersion: 'v6.3.2',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -424,6 +424,8 @@ function renderFila() {
     const pc = $('fila-pending-count'), ac = $('fila-approved-count');
     if (pc) pc.textContent = '(' + pending.length + ')';
     if (ac) ac.textContent = '(' + approved.length + ')';
+    const navFilaBadge = $('nav-fila');
+    if (navFilaBadge) navFilaBadge.textContent = pending.length ? `Fila de aprovação (${pending.length})` : 'Fila de aprovação';
     pendingEl.innerHTML = pending.length
         ? pending.map((d) => filaItemHtml(d,
             '<button type="button" class="btn-version-action btn-visualizar" data-fila-approve="' + d.id + '">Aprovar</button>' +
