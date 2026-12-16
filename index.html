@@ -11,8 +11,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=6.1" />
-  <link rel="stylesheet" href="assets/plataforma.css?v=6.1" />
+  <link rel="stylesheet" href="assets/style.css?v=6.2" />
+  <link rel="stylesheet" href="assets/plataforma.css?v=6.2" />
 </head>
 
 <body>
@@ -45,7 +45,8 @@
                 <option value="docente">👨‍🏫 Nº PM Docente</option>
                 <option value="discente">🎓 Nº PM Discente</option>
               </select>
-              <span class="field-helper">Selecione seu perfil de acesso institucional</span>
+              <span class="field-helper">Selecione seu perfil. Docente: acesso somente com cadastro aprovado pela
+                coordenação (solicite abaixo se ainda não tiver).</span>
             </div>
 
             <div class="form-group">
@@ -94,10 +95,66 @@
             <button type="button" class="btn-demo" id="btn-demo">
               Acessar como Demonstração
             </button>
+
+            <button type="button" class="btn-demo btn-request" id="btn-request-toggle" aria-expanded="false"
+              aria-controls="request-panel">
+              Solicitar cadastro de docente
+            </button>
+            <p class="field-helper request-helper">O acesso de docente depende de aprovação prévia da coordenação.
+              Sem cadastro aprovado, o login de docente não é liberado.</p>
+          </form>
+
+          <form id="request-form" class="login-form request-panel hidden" novalidate>
+            <h2 class="request-title">Solicitação de cadastro — Docente DPM CFS 2027</h2>
+            <div id="request-feedback" class="login-feedback" role="alert" aria-live="assertive" hidden></div>
+            <div class="form-group">
+              <label for="req-name" class="form-label">Nome completo</label>
+              <input type="text" id="req-name" class="form-input" placeholder="Ex: Maria Silva Santos" required
+                autocomplete="name" />
+              <span class="field-error" id="error-req-name" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="req-number" class="form-label">Número PM</label>
+              <input type="text" id="req-number" class="form-input" placeholder="Ex: 1573419" maxlength="11" required
+                inputmode="numeric" autocomplete="username" />
+              <span class="field-error" id="error-req-number" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="req-email" class="form-label">E-mail institucional</label>
+              <input type="email" id="req-email" class="form-input" placeholder="nome@pmmg.mg.gov.br" required
+                autocomplete="email" />
+              <span class="field-error" id="error-req-email" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="req-pa" class="form-label">Plano de aula (PA) pretendido</label>
+              <select id="req-pa" class="form-select">
+                <option value="A definir">A definir com a coordenação</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="req-note" class="form-label">Justificativa (opcional)</label>
+              <textarea id="req-note" class="form-input" rows="3"
+                placeholder="Disciplina/tema que pretende ministrar, experiência anterior etc."></textarea>
+            </div>
+            <button type="submit" class="btn-login" id="btn-request-send">
+              <span class="btn-text">Enviar solicitação à coordenação</span>
+              <span class="btn-loader" aria-hidden="true"></span>
+            </button>
+            <div id="request-output" class="request-output hidden">
+              <p class="doc-note">Solicitação registrada neste navegador. Para ela entrar na fila da coordenação,
+                envie o texto abaixo pelo e-mail aberto automaticamente ou copie e envie ao coordenador:</p>
+              <textarea id="request-text" class="editor-content" rows="9" readonly></textarea>
+              <div class="request-actions">
+                <button type="button" class="btn-version-action btn-visualizar" id="btn-request-copy">Copiar
+                  solicitação</button>
+                <a class="btn-version-action btn-drive" id="request-mailto" href="#">Abrir e-mail para a
+                  coordenação</a>
+              </div>
+            </div>
           </form>
 
           <div class="login-footer">
-            <p>DidáticaIA v4.1 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
+            <p>DidáticaIA v6.2 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
             <p class="auth-version">Sistema de Gestão de Conteúdo Didático Militar</p>
           </div>
         </div>
@@ -114,12 +171,14 @@
             <img src="media/escudo_pmmg.png" alt="PMMG" />
           </div>
           <div class="brand-info">
-            <h2>DidáticaIA <span class="version-badge">v6.1</span></h2>
+            <h2>DidáticaIA <span class="version-badge">v6.2</span></h2>
             <span class="user-badge" id="user-badge">Nº PM Coordenador</span>
           </div>
         </div>
 
         <nav class="header-nav" aria-label="Navegação do portal">
+          <a class="nav-btn nav-resumo" href="#resumo-geral" id="btn-resumo-geral">Resumo geral</a>
+          <a class="nav-link hidden" href="#fila-aprovacao" id="nav-fila">Fila de aprovação</a>
           <a class="nav-link" href="#documentos">Documentos</a>
           <a class="nav-link" href="#fichas">Fichas & Questões</a>
           <a class="nav-link hidden" href="#editor-section" id="nav-editor">Editor do Coordenador</a>
@@ -155,6 +214,15 @@
     </div>
 
     <main class="portal-main">
+      <!-- Resumo geral: primeira visão ao abrir -->
+      <section class="section-block resumo-section" id="resumo-geral" aria-labelledby="resumo-title">
+        <div class="resumo-head">
+          <h2 id="resumo-title">Resumo geral</h2>
+          <span class="doc-note" id="resumo-updated" role="status"></span>
+        </div>
+        <div id="resumo-content" class="resumo-grid"></div>
+      </section>
+
       <!-- Hero editorial -->
       <section class="hero-section">
         <div class="hero-grid">
@@ -165,7 +233,7 @@
               <span class="badge">● 0 Vazamentos</span>
             </div>
             <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
-            <p class="hero-subtitle">DidáticaIA v6.1 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
+            <p class="hero-subtitle">DidáticaIA v6.2 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
             </p>
             <p class="hero-note">Edição principal <strong>CFS 2027</strong> (PCC 30 h/a, 17 planos) e <strong>acervo CFS
                 2026</strong>
@@ -390,6 +458,57 @@
           <strong>07 — Avaliações e gabaritos restritos</strong> do Drive. Os registros ficam salvos neste navegador
           (localStorage) até a exportação.
         </p>
+      </section>
+
+      <!-- Fila de aprovação de docentes (somente coordenador) -->
+      <section class="section-block hidden" id="fila-aprovacao">
+        <div class="section-header">
+          <h2 class="section-title">Fila de aprovação — Cadastro de Docentes</h2>
+          <p class="section-desc">Nenhum docente entra por autocadastro: a solicitação chega à coordenação, o
+            coordenador aprova ou rejeita aqui, e só entra quem estiver na <strong>lista aprovada publicada</strong>
+            (arquivo <code>assets/docentes-aprovados.json</code>). Depois de aprovar, gere a lista atualizada e
+            publique-a no repositório para o acesso valer em qualquer navegador. A proteção definitiva das provas
+            continua sendo o compartilhamento das pastas do Drive (pasta 07 só do coordenador).</p>
+        </div>
+
+        <h3 class="editor-subtitle">Importar solicitação recebida</h3>
+        <p class="doc-note">Cole o texto da solicitação enviada pelo docente (e-mail/WhatsApp) e importe para a fila,
+          ou cadastre manualmente nos campos abaixo.</p>
+        <textarea id="fila-import" class="editor-content" rows="6"
+          placeholder="Cole aqui o texto da solicitação (Nome / Nº PM / E-mail / PA pretendido / Justificativa)"></textarea>
+        <div class="request-actions">
+          <button type="button" class="btn-version-action btn-visualizar" id="btn-fila-import">Importar para a
+            fila</button>
+        </div>
+        <div class="fila-manual">
+          <input type="text" id="fila-manual-name" class="form-input" placeholder="Nome completo" />
+          <input type="text" id="fila-manual-number" class="form-input" placeholder="Nº PM (só dígitos)"
+            maxlength="11" inputmode="numeric" />
+          <input type="email" id="fila-manual-email" class="form-input" placeholder="E-mail institucional" />
+          <select id="fila-manual-pa" class="form-select">
+            <option value="A definir">PA a definir</option>
+          </select>
+          <button type="button" class="btn-version-action btn-drive" id="btn-fila-add">Adicionar à fila</button>
+        </div>
+        <p class="doc-note" id="fila-feedback" role="status"></p>
+
+        <h3 class="editor-subtitle">Aguardando decisão <span id="fila-pending-count"></span></h3>
+        <div id="fila-pending" class="fila-list"></div>
+
+        <h3 class="editor-subtitle">Docentes aprovados <span id="fila-approved-count"></span></h3>
+        <div id="fila-approved" class="fila-list"></div>
+
+        <h3 class="editor-subtitle">Publicar lista aprovada</h3>
+        <p class="doc-note">Gere o conteúdo atualizado de <code>assets/docentes-aprovados.json</code>, copie e
+          publique no repositório (ou envie ao Muse nesta conversa para publicar). O login de docente confere essa
+          lista publicada.</p>
+        <div class="request-actions">
+          <button type="button" class="btn-version-action btn-visualizar" id="btn-fila-export">Gerar lista
+            atualizada</button>
+          <button type="button" class="btn-version-action btn-drive" id="btn-fila-copy">Copiar lista</button>
+        </div>
+        <textarea id="fila-export" class="editor-content" rows="8" readonly
+          placeholder="A lista aprovada atualizada aparece aqui"></textarea>
       </section>
 
       <!-- Editor / produção de documentos (somente coordenador) -->
@@ -791,10 +910,10 @@
     </div>
   </div>
 
-  <script src="assets/tooltips.js?v=6.1"></script>
-  <script src="assets/drive-catalog.js?v=6.1"></script>
-  <script src="assets/fichas.js?v=6.1"></script>
-  <script src="assets/app.js?v=6.1"></script>
+  <script src="assets/tooltips.js?v=6.2"></script>
+  <script src="assets/drive-catalog.js?v=6.2"></script>
+  <script src="assets/fichas.js?v=6.2"></script>
+  <script src="assets/app.js?v=6.2"></script>
 </body>
 
 </html>
