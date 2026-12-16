@@ -154,7 +154,7 @@
           </form>
 
           <div class="login-footer">
-            <p>DidáticaIA v6.3.2 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
+            <p>DidáticaIA v6.4 — Direito Penal Militar · CFS 2027 · EFAS / APM-PMMG</p>
             <p class="auth-version">Sistema de Gestão de Conteúdo Didático Militar</p>
           </div>
         </div>
@@ -171,7 +171,7 @@
             <img src="media/escudo_pmmg.png" alt="PMMG" />
           </div>
           <div class="brand-info">
-            <h2>DidáticaIA <span class="version-badge">v6.3.2</span></h2>
+            <h2>DidáticaIA <span class="version-badge">v6.4</span></h2>
             <span class="user-badge" id="user-badge">Nº PM Coordenador</span>
           </div>
         </div>
@@ -186,6 +186,7 @@
           <a class="nav-link hidden" href="#editor-section" id="nav-editor">Editor do Coordenador</a>
           <a class="nav-link hidden" href="#recursos" id="nav-recursos">Ata de Recursos</a>
           <a class="nav-link" href="#fardamento">Fardamento</a>
+          <a class="nav-link" href="#aulas">Aulas</a>
           <a class="nav-link" href="#decks">Slides</a>
           <a class="nav-link" href="#galeria">Galeria</a>
           <a class="nav-link" href="#animacoes">Animações</a>
@@ -255,7 +256,7 @@
               <span class="badge">● 0 Vazamentos</span>
             </div>
             <h1>Bem-vindo, <span id="user-name">Coordenador</span></h1>
-            <p class="hero-subtitle">DidáticaIA v6.3.2 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
+            <p class="hero-subtitle">DidáticaIA v6.4 — Direito Penal Militar · CFS 2027 (principal) · EFAS / APM-PMMG
             </p>
             <p class="hero-note">Edição vigente <strong>CFS 2027</strong> (PCC 30 h/a, 17 planos). Documentos de
               planejamento do componente (Drive institucional), slides, apostila, fichas por artigo com questões de
@@ -289,6 +290,24 @@
             <figcaption>Material oficial do componente curricular · EFAS/APM-PMMG</figcaption>
           </figure>
         </div>
+      </section>
+
+      <!-- Aulas: sequência de slides com abertura por infográfico -->
+      <section class="section-block" id="aulas">
+        <div class="section-header">
+          <h2 class="section-title">Aulas — Sequência da Disciplina</h2>
+          <p class="section-desc">Os slides da disciplina na sequência dos planos de aula. Cada crime abre com o seu
+            <strong>infográfico Visual Law CPM</strong> e, em seguida, os slides do conteúdo. Use as setas ou as
+            teclas ← → para avançar.</p>
+        </div>
+        <div class="aulas-controls">
+          <label for="aulas-deck">Unidade:</label>
+          <select id="aulas-deck"></select>
+          <button type="button" id="aulas-prev" class="aulas-nav-btn">← Anterior</button>
+          <span id="aulas-pos" class="aulas-pos"></span>
+          <button type="button" id="aulas-next" class="aulas-nav-btn">Próximo →</button>
+        </div>
+        <div id="aulas-viewer" class="aulas-viewer"></div>
       </section>
 
       <!-- Decks com abas de versão -->
@@ -915,7 +934,7 @@
         <div class="footer-brand">
           <img src="media/escudo_pmmg.png" alt="PMMG" />
           <div>
-            <strong>DidáticaIA v6.3.2</strong>
+            <strong>DidáticaIA v6.4</strong>
             <span>Direito Penal Militar · CFS 2027 · EFAS/APM-PMMG</span>
           </div>
         </div>
