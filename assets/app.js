@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.3',
+    platformVersion: 'v6.3.1',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -250,18 +250,19 @@ function openInfoViewer(idx) {
     $('info-viewer-img').src = driveThumb(it.driveId, 1600);
     $('btn-info-download').href = driveDownload(it.driveId);
     $('info-viewer-pos').textContent = `${infoPos + 1} de ${infoFiltered.length} no filtro atual.`;
-    $('info-viewer').classList.remove('hidden');
+    $('info-viewer').classList.add('active');
 }
 function initInfoViewer() {
-    const close = $('btn-close-info-viewer'); if (close) close.addEventListener('click', () => $('info-viewer').classList.add('hidden'));
+    const close = $('btn-close-info-viewer'); if (close) close.addEventListener('click', () => $('info-viewer').classList.remove('active'));
+    const viewer = $('info-viewer'); if (viewer) viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.classList.remove('active'); });
     const prev = $('btn-info-prev'); if (prev) prev.addEventListener('click', () => openInfoViewer(infoPos - 1));
     const next = $('btn-info-next'); if (next) next.addEventListener('click', () => openInfoViewer(infoPos + 1));
     const search = $('info-search'); if (search) search.addEventListener('input', renderInfoCatalog);
     document.addEventListener('keydown', (e) => {
-        if ($('info-viewer') && !$('info-viewer').classList.contains('hidden')) {
+        if ($('info-viewer') && $('info-viewer').classList.contains('active')) {
             if (e.key === 'ArrowLeft') openInfoViewer(infoPos - 1);
             if (e.key === 'ArrowRight') openInfoViewer(infoPos + 1);
-            if (e.key === 'Escape') $('info-viewer').classList.add('hidden');
+            if (e.key === 'Escape') $('info-viewer').classList.remove('active');
         }
     });
 }
