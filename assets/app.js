@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.5',
+    platformVersion: 'v6.6',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -33,15 +33,15 @@ const CONFIG = {
 };
 
 const LEGAL_ARTICLES = window.LEGAL_ARTICLES_DB || {
-    art9: { title: 'Art. 9º — Código Penal Militar', texto: 'Art. 9º. Considera-se crime militar em tempo de paz o praticado por militar contra militar, ou por civil contra militar, em razão do serviço, ou em lugar sujeito à administração militar, ou ainda o praticado por militar contra civil, quando a conduta estiver relacionada com o serviço militar.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: condenação de CPU por dormir em serviço durante plantão noturno, configurando negligência no dever de vigilância militar.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art163: { title: 'Art. 163 — Código Penal Militar', texto: 'Art. 163. Recusar o subordinado, sem motivo justo, cumprir ordem emanada de superior hierárquico: Pena — detenção, de seis meses a dois anos, se a ordem não é relativa ao serviço militar; e reclusão, de dois a quatro anos, se é.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: recusa reiterada de obediência a ordem de serviço em operação de garantia da lei e da ordem.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art187: { title: 'Art. 187 — Código Penal Militar', texto: 'Art. 187. Abandonar o militar o posto, a guarda ou a vigilância a que estiver designado: Pena — detenção, de seis meses a dois anos.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: abandono de posto de sentinela em quartel durante turno de noite.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art203: { title: 'Art. 203 — Código Penal Militar', texto: 'Art. 203. Deserção: Pena — reclusão, de dois a quatro anos, se o militar se ausentar da unidade ou do serviço por mais de trinta dias.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: atestado médico particular apresentado para justificar ausência prolongada configurando deserção.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art226: { title: 'Art. 226 — Código Penal Militar', texto: 'Art. 226. Invasão de domicílio: Pena — detenção, de seis meses a dois anos, se o militar, sem autorização legal, entrar em domicílio alheio ou nele permanecer contra a vontade do morador.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: busca domiciliar sem mandado realizada por militar em serviço.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art298: { title: 'Art. 298 — Código Penal Militar', texto: 'Art. 298. Desacato: Pena — detenção, de seis meses a dois anos, se o militar ofender a honra ou o decoro de superior hierárquico, na presença de outros militares.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: concussão em blitz policial militar com exigência de vantagem indevida.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    art305: { title: 'Art. 305 — Código Penal Militar', texto: 'Art. 305. Peculato: Pena — reclusão, de dois a doze anos, e multa, se o militar, tendo a seu cargo, por qualquer motivo, dinheiro, valor ou qualquer bem móvel, se apropria dele, ou o desvia em proveito próprio ou alheio.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), atualizado pela Lei nº 14.688/2023.', jurisprudencia: 'TJMMG — Acórdão anonimizado: apropriação indevida de valores de rancho militar por sargento encarregado.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
-    lei13869: { title: 'Lei nº 13.869/2019 — Abuso de Autoridade', texto: 'Lei nº 13.869/2019 — Define o crime de abuso de autoridade, praticado por agente público que, no exercício de suas funções, comete ato contrário ao dever legal.', regencia: 'Lei nº 13.869, de 8 de julho de 2019.', jurisprudencia: 'TJMMG — Acórdão anonimizado: abuso de autoridade por militar em abordagem policial sem fundamentação legal.', link: 'http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2019/lei/l13869.htm' },
-    cf88: { title: 'Constituição Federal de 1988', texto: 'Constituição da República Federativa do Brasil de 1988 — Lei suprema do ordenamento jurídico brasileiro.', regencia: 'Constituição Federal de 1988.', jurisprudencia: 'TJMMG — Acórdão anonimizado: competência da Justiça Militar Estadual para crimes militares definidos em lei.', link: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm' },
+    art9: { title: 'Art. 9º — Crimes militares em tempo de paz — Código Penal Militar', texto: 'Art. 9º. Consideram-se crimes militares, em tempo de paz: I — os crimes de que trata este Código, quando definidos de modo diverso na lei penal comum, ou nela não previstos, qualquer que seja o agente, salvo disposição especial; II — os crimes previstos neste Código e os previstos na legislação penal, quando praticados: a) por militar da ativa contra militar na mesma situação; b) por militar da ativa, em lugar sujeito à administração militar, contra militar da reserva ou reformado ou contra civil; c) por militar em serviço ou atuando em razão da função, em comissão de natureza militar, ou em formatura, ainda que fora do lugar sujeito à administração militar, contra militar da reserva, ou reformado, ou contra civil; d) por militar durante o período de manobras ou exercício, contra militar da reserva, ou reformado, ou contra civil; e) por militar contra o patrimônio sob a administração militar, ou contra a ordem administrativa militar; III — os crimes praticados por militar da reserva, ou reformado, ou por civil, contra as instituições militares, nos casos das alíneas a a d. § 1º: os crimes dolosos contra a vida cometidos por militares contra civil são da competência do Tribunal do Júri. § 2º: hipóteses de competência da Justiça Militar da União para dolosos contra a vida de militares das Forças Armadas contra civil (texto integral no CPM compilado).', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art163: { title: 'Art. 163 — Recusa de obediência — Código Penal Militar', texto: 'Art. 163. Recusar obedecer a ordem do superior sobre assunto ou matéria de serviço, ou relativamente a dever imposto em lei, regulamento ou instrução: Pena — detenção, de 1 a 2 anos, se o fato não constitui crime mais grave.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art187: { title: 'Art. 187 — Deserção — Código Penal Militar', texto: 'Art. 187. Ausentar-se o militar, sem licença, da unidade em que serve, ou do lugar em que deve permanecer, por mais de 8 dias: Pena — detenção, de 6 meses a 2 anos; se oficial, a pena é agravada.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art203: { title: 'Art. 203 — Dormir em serviço — Código Penal Militar', texto: 'Art. 203. Dormir o militar, quando em serviço, como oficial de quarto ou de ronda, ou em situação equivalente, ou, não sendo oficial, em serviço de sentinela, vigia, plantão às máquinas, ao leme, de ronda ou em qualquer serviço de natureza semelhante: Pena — detenção, de 3 meses a 1 ano.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art226: { title: 'Art. 226 — Violação de domicílio — Código Penal Militar', texto: 'Art. 226. Entrar ou permanecer, clandestina ou astuciosamente, ou contra a vontade expressa ou tácita de quem de direito, em casa alheia ou em suas dependências: Pena — detenção, até 3 meses. Forma qualificada (§ 1º): durante o repouso noturno, ou com emprego de violência ou de arma, ou mediante arrombamento, ou por duas ou mais pessoas: Pena — detenção, de 6 meses a 2 anos, além da pena correspondente à violência. A pena é aumentada de 1/3 se o fato é cometido por militar em serviço, fora dos casos legais ou com abuso de poder (§ 2º, Lei nº 14.688/2023). Não constitui crime a entrada durante o dia, com observância das formalidades legais, para prisão ou diligência, nem a qualquer hora para acudir vítima de desastre ou diante de infração sendo praticada (§ 3º).', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art298: { title: 'Art. 298 — Desacato a superior — Código Penal Militar', texto: 'Art. 298. Desacatar superior, ofendendo-lhe a dignidade ou o decoro, ou procurando deprimir-lhe a autoridade: Pena — reclusão, até 4 anos, se o fato não constitui crime mais grave. Parágrafo único: a pena é agravada, se o superior é oficial-general ou comandante da unidade a que pertence o agente.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    art305: { title: 'Art. 305 — Concussão — Código Penal Militar', texto: 'Art. 305. Exigir, para si ou para outrem, direta ou indiretamente, ainda que fora da função ou antes de assumi-la, mas em razão dela, vantagem indevida: Pena — reclusão, de 2 a 8 anos.', regencia: 'Código Penal Militar (Decreto-Lei nº 1.001/1969), com a redação da Lei nº 14.688/2023. Texto conferido nas fichas corrigidas do curso (16/12/2026).', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001compilado.htm' },
+    lei13869: { title: 'Lei nº 13.869/2019 — Abuso de Autoridade', texto: 'Lei nº 13.869/2019 — Define o crime de abuso de autoridade, praticado por agente público que, no exercício de suas funções, comete ato contrário ao dever legal.', regencia: 'Lei nº 13.869, de 5 de setembro de 2019.', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'http://www.planalto.gov.br/ccivil_03/_ato2015-2018/2019/lei/l13869.htm' },
+    cf88: { title: 'Constituição Federal de 1988', texto: 'Constituição da República Federativa do Brasil de 1988 — Lei suprema do ordenamento jurídico brasileiro.', regencia: 'Constituição Federal de 1988.', jurisprudencia: 'Estude o artigo na seção Aulas: o crime abre com o infográfico e segue com os slides do módulo.', link: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm' },
 };
 
 /* ---------- Estado ---------- */
@@ -104,8 +104,13 @@ function setButtonLoading(btn, loading, loadingText) {
 /* ---------- Validação (tempo real) ---------- */
 function validateNumber(showError = true) {
     const input = $('login-number');
-    const digits = (input.value || '').replace(/\D/g, '');
-    input.value = digits; // feedback em tempo real: só dígitos
+    const raw = input.value || '';
+    const digits = raw.replace(/\D/g, '');
+    if (digits !== raw) {
+        input.value = digits;
+        const nh = $('number-helper');
+        if (nh) nh.textContent = 'Caracteres não numéricos foram removidos — informe somente dígitos.';
+    }
     let msg = '';
     if (!digits) msg = 'Informe o seu número PM para continuar.';
     else if (digits.length < CONFIG.minNumberLength) msg = `O número PM deve ter ao menos ${CONFIG.minNumberLength} dígitos.`;
@@ -128,16 +133,18 @@ function validateForm() {
 }
 
 /* ---------- Sessão / entrada na área restrita ---------- */
-function enterPortal(user, { remember = false } = {}) {
+function enterPortal(user, { remember = false, persist = true } = {}) {
     currentUser = user;
     const badge = $('user-badge'), name = $('user-name');
     if (badge) badge.textContent = user.name;
     if (name) name.textContent = user.name;
 
-    try {
-        const storage = remember ? localStorage : sessionStorage;
-        storage.setItem(CONFIG.sessionKey, JSON.stringify({ type: user.type, number: user.number, name: user.name }));
-    } catch (e) { /* armazenamento indisponível: segue sem persistir */ }
+    if (persist) {
+        try {
+            const storage = remember ? localStorage : sessionStorage;
+            storage.setItem(CONFIG.sessionKey, JSON.stringify({ type: user.type, number: user.number, name: user.name }));
+        } catch (e) { /* armazenamento indisponível: segue sem persistir */ }
+    }
 
     const modal = $('login-modal');
     const portal = $('portal-app');
@@ -183,7 +190,6 @@ function exitPortal() {
     showLoginFeedback('');
     if (location.hash === '#portal') history.replaceState(null, '', location.pathname);
     showToast('Sessão encerrada. Até logo!', 'info');
-    if (num) num.focus();
 }
 
 function restoreSession() {
@@ -191,7 +197,7 @@ function restoreSession() {
         const raw = localStorage.getItem(CONFIG.sessionKey) || sessionStorage.getItem(CONFIG.sessionKey);
         if (!raw) return false;
         const saved = JSON.parse(raw);
-        if (saved && saved.name) {
+        if (saved && saved.name && saved.type !== 'visitante') {
             if (saved.type === 'docente') {
                 // Sessão de docente só é restaurada se o cadastro seguir aprovado.
                 findApprovedDocente(saved.number).then((approved) => {
@@ -224,7 +230,7 @@ async function loadInfoCatalog() {
     renderAulas();
 }
 
-/* ---------- Aulas: sequência com abertura por infográfico (v6.5) ---------- */
+/* ---------- Aulas: sequência com abertura por infográfico (v6.6) ---------- */
 let aulasData = null;
 let aulasDeck = 0;
 let aulasPos = 0;
@@ -244,7 +250,9 @@ function renderAulas() {
     if (!sel || !viewer) return;
     if (!aulasData) { viewer.innerHTML = '<p>Sequência de aulas indisponível no momento.</p>'; return; }
     if (!sel.options.length) {
+        const vitrine = (currentUser.type || '') === 'visitante';
         aulasData.decks.forEach((d, i) => {
+            if (vitrine && i > 0) return;
             const o = document.createElement('option'); o.value = i; o.textContent = d.nome; sel.appendChild(o);
         });
         sel.addEventListener('change', () => { aulasDeck = Number(sel.value); aulasPos = 0; renderAulas(); });
@@ -278,7 +286,7 @@ function renderAulas() {
     }
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const corpo = item.corpo.split(/\n\s*\n/).map((p) => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
-    const notas = (type !== 'discente' && item.notas) ? '<aside class="aulas-notas"><strong>Notas do apresentador:</strong> ' + esc(item.notas) + '</aside>' : '';
+    const notas = ((type === 'docente' || type === 'coordenador') && item.notas) ? '<aside class="aulas-notas"><strong>Notas do apresentador:</strong> ' + esc(item.notas) + '</aside>' : '';
     viewer.innerHTML = '<article class="aulas-slide"><p class="aulas-kicker">' + aulasData.decks[aulasDeck].nome + ' · Slide ' + item.n + (item.modulo ? ' · Módulo ' + String(item.modulo).padStart(2, '0') : '') + '</p>' +
         corpo + notas + '</article>';
 }
@@ -820,12 +828,12 @@ function initLogin() {
     // Feedback visual em tempo real
     const num = $('login-number'), pwd = $('login-password');
     if (num) {
-        num.addEventListener('input', () => { validateNumber(true); showLoginFeedback(''); });
-        num.addEventListener('blur', () => validateNumber(true));
+        num.addEventListener('input', () => { num.dataset.touched = '1'; validateNumber(true); showLoginFeedback(''); });
+        num.addEventListener('blur', () => { if (num.dataset.touched) validateNumber(true); });
     }
     if (pwd) {
-        pwd.addEventListener('input', () => { validatePassword(true); showLoginFeedback(''); });
-        pwd.addEventListener('blur', () => validatePassword(true));
+        pwd.addEventListener('input', () => { pwd.dataset.touched = '1'; validatePassword(true); showLoginFeedback(''); });
+        pwd.addEventListener('blur', () => { if (pwd.dataset.touched) validatePassword(true); });
     }
 
     // Mostrar/ocultar senha (acessível)
@@ -834,7 +842,9 @@ function initLogin() {
         toggle.addEventListener('click', () => {
             const show = pwd.getAttribute('type') === 'password';
             pwd.setAttribute('type', show ? 'text' : 'password');
-            toggle.textContent = show ? '🙈' : '👁️';
+            toggle.innerHTML = show
+                ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.7M6.6 6.9A16.9 16.9 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+                : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
             toggle.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
             pwd.focus();
         });
@@ -846,29 +856,52 @@ function initLogin() {
         btnDemo.addEventListener('click', () => {
             if (isAuthenticating) return;
             isAuthenticating = true;
-            setButtonLoading(btnDemo, true, 'Entrando como demonstração…');
+            setButtonLoading(btnDemo, true, 'Abrindo a vitrine…');
             setTimeout(() => {
                 isAuthenticating = false;
                 setButtonLoading(btnDemo, false);
-                enterPortal({ type: 'coordenador', number: 'DEMO', name: 'Nº PM Coordenador (Demo)' });
+                enterPortal({ type: 'visitante', number: '', name: 'Visitante (vitrine)' }, { persist: false });
             }, 600);
         });
     }
 
     // Esqueci minha senha
     const forgot = $('forgot-link');
-    if (forgot) {
+    const forgotPanel = $('forgot-panel');
+    if (forgot && forgotPanel) {
         forgot.addEventListener('click', (e) => {
             e.preventDefault();
-            showLoginFeedback('Para redefinir sua senha, procure a coordenação da EFAS/APM-PMMG ou o suporte de TI da PMMG.', 'info');
+            forgotPanel.classList.remove('hidden');
+            forgotPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            const t = $('forgot-title'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
         });
+        const fc = $('forgot-close');
+        if (fc) fc.addEventListener('click', () => { forgotPanel.classList.add('hidden'); forgot.focus(); });
     }
+    // Perfil: orientação dinâmica; solicitação de cadastro só no contexto docente
+    const typeSel = $('login-type');
+    const profileHelpers = {
+        discente: 'Discente: acesso com seu número PM e senha aos materiais do CFS 2027.',
+        docente: 'Docente: acesso somente com cadastro aprovado pela coordenação. Sem cadastro, solicite abaixo e aguarde a aprovação.',
+        coordenador: 'Coordenador: acesso completo à coordenação do componente.'
+    };
+    function applyLoginProfile() {
+        const t = typeSel ? typeSel.value : 'discente';
+        const ph = $('profile-helper'); if (ph) ph.textContent = profileHelpers[t] || profileHelpers.discente;
+        const toggleReq = $('btn-request-toggle');
+        if (toggleReq) toggleReq.classList.toggle('hidden', t !== 'docente');
+        if (t !== 'docente') {
+            const panel = $('request-form');
+            if (panel) panel.classList.add('hidden');
+            if (toggleReq) toggleReq.setAttribute('aria-expanded', 'false');
+        }
+    }
+    if (typeSel) { typeSel.addEventListener('change', applyLoginProfile); applyLoginProfile(); }
 
     const btnLogout = $('btn-logout');
     if (btnLogout) btnLogout.addEventListener('click', exitPortal);
 
-    // Foco inicial acessível
-    if (num) num.focus();
+    // Sem autofoco: o cartão nasce inteiro visível, sem abrir o teclado no celular.
 }
 
 /* ---------- Painel de versões ---------- */
@@ -1040,7 +1073,7 @@ function initApostila() {
 
 /* ---------- Plataforma unificada: documentos, editor e fardamento ---------- */
 const UNIFORM_PROMPT = 'Militar da PMMG em serviço operacional, usando colete balístico preto SOBRE camisa de combate (combat shirt) caqui/areia de manga longa, gola alta com zíper frontal curto, painéis laterais pretos sob as axilas, bolso no braço com velcro e insígnia no ombro, calça caqui de combate com bolsos cargo, cinto preto e boné preto com inscrição PMMG. Nunca camisa social, camiseta ou boina sob o colete. Fardamento idêntico ao da foto de referência institucional.';
-const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente' };
+const PROFILE_LABELS = { coordenador: 'Coordenador', docente: 'Docente', discente: 'Discente', visitante: 'Visitante (vitrine)' };
 
 function normalizeText(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function isOldMaterial(item) {
@@ -1089,6 +1122,19 @@ function editionLabel(ed) { return ed === '2026' ? 'Edição anterior — só co
 
 function applyProfileUI(type) {
     const isCoord = type === 'coordenador';
+    const isVitrine = type === 'visitante';
+    document.body.classList.toggle('profile-visitante', isVitrine);
+    // Vitrine pública: só infográficos e amostra de aulas. Nada de documentos,
+    // fichas/questões, treino, slides com download, resumo, editor, fila ou ata.
+    const vitrineSections = ['resumo-geral', 'documentos', 'fichas', 'treino', 'decks', 'fardamento', 'galeria', 'animacoes', 'temas', 'tooltips', 'apostila-section'];
+    vitrineSections.forEach((id) => { const el = $(id); if (el) el.classList.toggle('hidden', isVitrine); });
+    document.querySelectorAll('.portal-nav .nav-link, .portal-nav .nav-btn').forEach((a) => {
+        const href = a.getAttribute('href') || '';
+        a.classList.toggle('hidden', isVitrine && !['#infograficos', '#aulas'].includes(href));
+    });
+    document.querySelectorAll('[data-vitrine-hide]').forEach((el) => el.classList.toggle('hidden', isVitrine));
+    const vn = $('vitrine-note'); if (vn) vn.classList.toggle('hidden', !isVitrine);
+    if (isVitrine) { renderAulas(); return; }
     const navEditor = $('nav-editor'), editor = $('editor-section');
     if (navEditor) navEditor.classList.toggle('hidden', !isCoord);
     if (editor) editor.classList.toggle('hidden', !isCoord);
@@ -1531,8 +1577,5 @@ document.addEventListener('DOMContentLoaded', () => {
     renderVersionPanel();
     renderVersionTabs('v1');
     renderDecks('v1');
-    if (!restoreSession()) {
-        const num = $('login-number');
-        if (num) num.focus();
-    }
+    restoreSession();
 });
