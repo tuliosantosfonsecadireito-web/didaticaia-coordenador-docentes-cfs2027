@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.8',
+    platformVersion: 'v6.9',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -230,7 +230,7 @@ async function loadInfoCatalog() {
     renderAulas();
 }
 
-/* ---------- Aulas: sequência com abertura por infográfico (v6.8) ---------- */
+/* ---------- Aulas: sequência com abertura por infográfico (v6.9) ---------- */
 let aulasData = null;
 let aulasDeck = 0;
 let aulasPos = 0;
@@ -277,8 +277,10 @@ function renderAulas() {
             return '<figure class="aulas-info"><img src="' + driveThumb(inf.driveId, 1200) + '" alt="' + rotulo + '">' +
                 '<figcaption>' + rotulo + ' · <a href="' + driveDownload(inf.driveId) + '" target="_blank" rel="noopener">baixar</a></figcaption></figure>';
         }).join('');
+        const escD = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const decisaoBox = item.decisao ? '<aside class="aulas-decisao"><strong>Decisão do sargento:</strong> ' + escD(item.decisao) + '</aside>' : '';
         viewer.innerHTML = '<div class="aulas-open"><p class="aulas-kicker">Abertura do crime · Art. ' + item.artigo + ' do CPM</p>' +
-            '<h3>Art. ' + item.artigo + ' — infográfico Visual Law</h3>' + infos +
+            '<h3>Art. ' + item.artigo + ' — infográfico Visual Law</h3>' + infos + decisaoBox +
             '<p class="aulas-hint">Observe a cena, a conduta típica e a pena. Avance para os slides do conteúdo.</p></div>';
         return;
     }
