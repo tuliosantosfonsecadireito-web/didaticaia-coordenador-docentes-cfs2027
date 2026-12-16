@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.7',
+    platformVersion: 'v6.8',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -230,7 +230,7 @@ async function loadInfoCatalog() {
     renderAulas();
 }
 
-/* ---------- Aulas: sequência com abertura por infográfico (v6.7) ---------- */
+/* ---------- Aulas: sequência com abertura por infográfico (v6.8) ---------- */
 let aulasData = null;
 let aulasDeck = 0;
 let aulasPos = 0;
