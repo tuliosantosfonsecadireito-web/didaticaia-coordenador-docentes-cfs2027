@@ -1,6 +1,6 @@
 {
- "atualizado": "2026-12-16",
- "total": 136,
+ "atualizado": "17/12/2026",
+ "total": 146,
  "infograficos": [
   {
    "artigo": 138,
@@ -76,15 +76,15 @@
   },
   {
    "artigo": 155,
-   "rotulo": "Art. 155 — Incitamento",
-   "arquivo": "Art_155_Incitamento_PMMG.jpg",
-   "driveId": "1v72W047NnHNF_LeerawfK8qyybBNuFLZ"
-  },
-  {
-   "artigo": 155,
    "rotulo": "Art. 155 — Incitamento Distribuir Material",
    "arquivo": "Art_155_Incitamento_Distribuir_Material_PMMG.jpg",
    "driveId": "1yZ5dbLkyoOq613P47n8iNaihbfrYL-jt"
+  },
+  {
+   "artigo": 155,
+   "rotulo": "Art. 155 — Incitamento",
+   "arquivo": "Art_155_Incitamento_PMMG.jpg",
+   "driveId": "1v72W047NnHNF_LeerawfK8qyybBNuFLZ"
   },
   {
    "artigo": 156,
@@ -220,9 +220,9 @@
   },
   {
    "artigo": 188,
-   "rotulo": "Art. 188 — I Desercao Caso Assimilado",
-   "arquivo": "Art_188_I_Desercao_Caso_Assimilado_PMMG.jpg",
-   "driveId": "1i_J_ahdjrR2BCfIcVWKMLrQV1RrXKJR1"
+   "rotulo": "Art. 188 — III Desercao Caso Assimilado",
+   "arquivo": "Art_188_III_Desercao_Caso_Assimilado_PMMG.jpg",
+   "driveId": "12UcVFKcRN2KO2KAYmVqhWNAaSHhrlcrw"
   },
   {
    "artigo": 188,
@@ -232,15 +232,15 @@
   },
   {
    "artigo": 188,
-   "rotulo": "Art. 188 — III Desercao Caso Assimilado",
-   "arquivo": "Art_188_III_Desercao_Caso_Assimilado_PMMG.jpg",
-   "driveId": "12UcVFKcRN2KO2KAYmVqhWNAaSHhrlcrw"
-  },
-  {
-   "artigo": 188,
    "rotulo": "Art. 188 — IV Desercao Caso Assimilado",
    "arquivo": "Art_188_IV_Desercao_Caso_Assimilado_PMMG.jpg",
    "driveId": "1OP7XiIqyMQOMKsSH6H-0lC3NHoZAaU4W"
+  },
+  {
+   "artigo": 188,
+   "rotulo": "Art. 188 — I Desercao Caso Assimilado",
+   "arquivo": "Art_188_I_Desercao_Caso_Assimilado_PMMG.jpg",
+   "driveId": "1i_J_ahdjrR2BCfIcVWKMLrQV1RrXKJR1"
   },
   {
    "artigo": 190,
@@ -310,15 +310,15 @@
   },
   {
    "artigo": 196,
-   "rotulo": "Art. 196 — Descumprimento de Missao",
-   "arquivo": "Art_196_Descumprimento_De_Missao_PMMG.jpg",
-   "driveId": "10ewcTencwOze90JD5LIF-f7nuhUpof9i"
-  },
-  {
-   "artigo": 196,
    "rotulo": "Art. 196 — Descumprimento de Missao Culposo",
    "arquivo": "Art_196_Descumprimento_De_Missao_Culposo_PMMG.jpg",
    "driveId": "1Vl4mrJh6moMy1LcvUjr56KoimPTKApdV"
+  },
+  {
+   "artigo": 196,
+   "rotulo": "Art. 196 — Descumprimento de Missao",
+   "arquivo": "Art_196_Descumprimento_De_Missao_PMMG.jpg",
+   "driveId": "10ewcTencwOze90JD5LIF-f7nuhUpof9i"
   },
   {
    "artigo": 202,
@@ -502,9 +502,9 @@
   },
   {
    "artigo": 290,
-   "rotulo": "Art. 290 — Par1I Fornecer a Militar",
-   "arquivo": "Art_290_Par1I_Fornecer_a_Militar_PMMG.jpg",
-   "driveId": "1_6u1_JD_8OXR64oLQtQoK-GVbjBqrUWC"
+   "rotulo": "Art. 290 — Par1III Fornecer a Militar em Servico",
+   "arquivo": "Art_290_Par1III_Fornecer_a_Militar_em_Servico_PMMG.jpg",
+   "driveId": "1hbuUzP5BKrQOyeyhalP5pDDlUywhZ40r"
   },
   {
    "artigo": 290,
@@ -514,9 +514,9 @@
   },
   {
    "artigo": 290,
-   "rotulo": "Art. 290 — Par1III Fornecer a Militar em Servico",
-   "arquivo": "Art_290_Par1III_Fornecer_a_Militar_em_Servico_PMMG.jpg",
-   "driveId": "1hbuUzP5BKrQOyeyhalP5pDDlUywhZ40r"
+   "rotulo": "Art. 290 — Par1I Fornecer a Militar",
+   "arquivo": "Art_290_Par1I_Fornecer_a_Militar_PMMG.jpg",
+   "driveId": "1_6u1_JD_8OXR64oLQtQoK-GVbjBqrUWC"
   },
   {
    "artigo": 290,
@@ -693,6 +693,18 @@
    "driveId": "1D6vd6fj4_IMcgrVA52jMlWn6rQUhhrzi"
   },
   {
+   "artigo": 314,
+   "arquivo": "Art_314_Certidao_ou_Atestado_Falso_Atestar_PMMG.jpg",
+   "driveId": "1TW0lOaGor5dCEKbjspaZp91tn7Z_dS4o",
+   "rotulo": "Art. 314 — Certidao ou Atestado Falso Atestar"
+  },
+  {
+   "artigo": 314,
+   "arquivo": "Art_314_Certidao_ou_Atestado_Falso_Certificar_PMMG.jpg",
+   "driveId": "10VrOYlYJnUaOVyaVJBKNCBRfPHXIN314",
+   "rotulo": "Art. 314 — Certidao ou Atestado Falso Certificar"
+  },
+  {
    "artigo": 315,
    "rotulo": "Art. 315 — Uso Documento Falso",
    "arquivo": "Art_315_Uso_Documento_Falso_PMMG.jpg",
@@ -759,6 +771,30 @@
    "driveId": "1e0H1kAYnBxiOC9YR6BDLXUCVI7b4Piky"
   },
   {
+   "artigo": 320,
+   "arquivo": "Art_320_Violacao_do_Dever_Funcional_PMMG.jpg",
+   "driveId": "1Xs-gN3-MVHNI-SEXSoAAv29ti4voaGEs",
+   "rotulo": "Art. 320 — Violacao do Dever Funcional"
+  },
+  {
+   "artigo": 321,
+   "arquivo": "Art_321_Extravio_de_Livro_ou_Documento_Extraviar_PMMG.jpg",
+   "driveId": "1taYTbVm4vfPzHSuAFLnkGpTMaSwfMDZM",
+   "rotulo": "Art. 321 — Extravio de Livro ou Documento Extraviar"
+  },
+  {
+   "artigo": 321,
+   "arquivo": "Art_321_Inutilizacao_de_Livro_ou_Documento_Inutilizar_PMMG.jpg",
+   "driveId": "1zvWYv9Th3wgcKYfHPm3MoK0ibw1LdkxA",
+   "rotulo": "Art. 321 — Inutilizacao de Livro ou Documento Inutilizar"
+  },
+  {
+   "artigo": 321,
+   "arquivo": "Art_321_Sonegacao_de_Livro_ou_Documento_Sonegar_PMMG.jpg",
+   "driveId": "1x8qeMIBNz4CfafFuyEGKvWPJxp8YkaGM",
+   "rotulo": "Art. 321 — Sonegacao de Livro ou Documento Sonegar"
+  },
+  {
    "artigo": 322,
    "rotulo": "Art. 322 — Condescendencia Criminosa Deixar de Responsabilizar",
    "arquivo": "Art_322_Condescendencia_Criminosa_Deixar_de_Responsabilizar_PMMG.jpg",
@@ -781,6 +817,30 @@
    "rotulo": "Art. 324 — Inobservancia Tolerancia",
    "arquivo": "Art_324_Inobservancia_Tolerancia_PMMG.jpg",
    "driveId": "1pbN3uXoKRvP0elc7QWn08Fp41f8d12wU"
+  },
+  {
+   "artigo": 325,
+   "arquivo": "Art_325_Divulgacao_de_Comunicacao_Divulgar_PMMG.jpg",
+   "driveId": "1Rfep0eaQNs8Ub4miBvVrtY2_-sDUkj43",
+   "rotulo": "Art. 325 — Divulgacao de Comunicacao Divulgar"
+  },
+  {
+   "artigo": 325,
+   "arquivo": "Art_325_Violacao_de_Correspondencia_Apossar_PMMG.jpg",
+   "driveId": "1fDrZTskPHy7iOExWMIDUTUPSVHz1Qh9j",
+   "rotulo": "Art. 325 — Violacao de Correspondencia Apossar"
+  },
+  {
+   "artigo": 325,
+   "arquivo": "Art_325_Violacao_de_Correspondencia_Devassar_PMMG.jpg",
+   "driveId": "1YtFvECzNgRbpu6zCH4l8ZPAyklhb3brG",
+   "rotulo": "Art. 325 — Violacao de Correspondencia Devassar"
+  },
+  {
+   "artigo": 325,
+   "arquivo": "Art_325_Violacao_de_Correspondencia_Impedir_PMMG.jpg",
+   "driveId": "1J2iPUmbOQhO_O9mkhz0JdF8BZU8NMhb5",
+   "rotulo": "Art. 325 — Violacao de Correspondencia Impedir"
   },
   {
    "artigo": 326,
