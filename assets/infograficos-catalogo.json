@@ -1,6 +1,6 @@
 {
   "atualizado": "19/12/2026",
-  "total": 283,
+  "total": 342,
   "infograficos": [
     {
       "artigo": 138,
@@ -1299,6 +1299,102 @@
       "driveId": "1q_h4D7kB8Hmscon3mkmPdTniN7ETFThx"
     },
     {
+      "artigo": 255,
+      "rotulo": "Art. 255 — Receptacao Culposa",
+      "arquivo": "Art_255_Receptacao_Culposa_PMMG.jpg",
+      "driveId": "1THlfwQGbfq39TJHnzSCe-T638F6wXjO1"
+    },
+    {
+      "artigo": 257,
+      "rotulo": "Art. 257 — Alteracao de Limites",
+      "arquivo": "Art_257_Alteracao_de_Limites_PMMG.jpg",
+      "driveId": "19whemoZstj35ApnVbJyRtQhpxwZ82bvg"
+    },
+    {
+      "artigo": 257,
+      "rotulo": "Art. 257 — Invasao de Propriedade",
+      "arquivo": "Art_257_Invasao_de_Propriedade_PMMG.jpg",
+      "driveId": "1GsAuBNRWss-Ctutk53XyattdMXEZnKf0"
+    },
+    {
+      "artigo": 257,
+      "rotulo": "Art. 257 — Usurpacao de Aguas",
+      "arquivo": "Art_257_Usurpacao_de_Aguas_PMMG.jpg",
+      "driveId": "1o68TQpmNBJojir9r80CP5iMI5QwFJHb6"
+    },
+    {
+      "artigo": 258,
+      "rotulo": "Art. 258 — Marca Apor",
+      "arquivo": "Art_258_Marca_Apor_PMMG.jpg",
+      "driveId": "1YlmRG5tn3i2O5DjMMEE-orHOzPO36pit"
+    },
+    {
+      "artigo": 258,
+      "rotulo": "Art. 258 — Marca Suprimir",
+      "arquivo": "Art_258_Marca_Suprimir_PMMG.jpg",
+      "driveId": "1i37y0zLaRZpbovAyc_EtT27YH6L-2rsa"
+    },
+    {
+      "artigo": 259,
+      "rotulo": "Art. 259 — Dano Bem Publico",
+      "arquivo": "Art_259_Dano_Bem_Publico_PMMG.jpg",
+      "driveId": "1gtJ3MalbzUAyYS3tvk_LA1ZnAy1Edua7"
+    },
+    {
+      "artigo": 259,
+      "rotulo": "Art. 259 — Dano Desaparecer",
+      "arquivo": "Art_259_Dano_Desaparecer_PMMG.jpg",
+      "driveId": "1zKQnmocNZvcaAszOyTn4FoGnjxeGf9yU"
+    },
+    {
+      "artigo": 259,
+      "rotulo": "Art. 259 — Dano Destruir",
+      "arquivo": "Art_259_Dano_Destruir_PMMG.jpg",
+      "driveId": "1vPFcf1yKCHsFnT-Hl7A23zSx2oeYMgq-"
+    },
+    {
+      "artigo": 259,
+      "rotulo": "Art. 259 — Dano Deteriorar",
+      "arquivo": "Art_259_Dano_Deteriorar_PMMG.jpg",
+      "driveId": "1OdQGUwdsAEqhG0JYIpO3j6cL_8C5ENwC"
+    },
+    {
+      "artigo": 261,
+      "rotulo": "Art. 261 — Dano Qualificado Inflamavel",
+      "arquivo": "Art_261_Dano_Qualificado_Inflamavel_PMMG.jpg",
+      "driveId": "1UndADtnNnQPIl3M5i99gEGgTE6Wl0Ca-"
+    },
+    {
+      "artigo": 261,
+      "rotulo": "Art. 261 — Dano Qualificado Prejuizo",
+      "arquivo": "Art_261_Dano_Qualificado_Prejuizo_PMMG.jpg",
+      "driveId": "1m4ZXjWX0rm6AFfUl8-gV_YXOFTfwxtLI"
+    },
+    {
+      "artigo": 261,
+      "rotulo": "Art. 261 — Dano Qualificado Violencia",
+      "arquivo": "Art_261_Dano_Qualificado_Violencia_PMMG.jpg",
+      "driveId": "1AwrAMKtWsw76pd_i4fIW02iA4eSsGE_a"
+    },
+    {
+      "artigo": 262,
+      "rotulo": "Art. 262 — Dano Material Guerra",
+      "arquivo": "Art_262_Dano_Material_Guerra_PMMG.jpg",
+      "driveId": "1D9a_SUUjx8KCgie49e7lo91L9Rt6-hwI"
+    },
+    {
+      "artigo": 263,
+      "rotulo": "Art. 263 — Dano Navio Avaria",
+      "arquivo": "Art_263_Dano_Navio_Avaria_PMMG.jpg",
+      "driveId": "1do54tZSOeth0CPx5pTgSF0bfVeHOyXxF"
+    },
+    {
+      "artigo": 263,
+      "rotulo": "Art. 263 — Dano Navio Sinistro",
+      "arquivo": "Art_263_Dano_Navio_Sinistro_PMMG.jpg",
+      "driveId": "120CqwURd8uyTNHAQBBIi7w_dsrfI7FU0"
+    },
+    {
       "artigo": 264,
       "rotulo": "Art. 264 — Dano em Estabelecimento Industrial II",
       "arquivo": "Art_264_Dano_Em_Estabelecimento_Industrial_II_PMMG.jpg",
@@ -1309,6 +1405,264 @@
       "rotulo": "Art. 264 — Dano em Instalacoes Militares I",
       "arquivo": "Art_264_Dano_Em_Instalacoes_Militares_I_PMMG.jpg",
       "driveId": "1UjAIXk_w6Pytm4ckFSCmVywQP8hn2mT9"
+    },
+    {
+      "artigo": 265,
+      "rotulo": "Art. 265 — Consuncao Material",
+      "arquivo": "Art_265_Consuncao_Material_PMMG.jpg",
+      "driveId": "1gEpdPPEOqKeZnrX-1pBwAi9u17o2vqgz"
+    },
+    {
+      "artigo": 265,
+      "rotulo": "Art. 265 — Extravio Material",
+      "arquivo": "Art_265_Extravio_Material_PMMG.jpg",
+      "driveId": "1C0BvmV501aBCwDh83LxMqOIgtolt0Unk"
+    },
+    {
+      "artigo": 266,
+      "rotulo": "Art. 266 — Culposo Extravio",
+      "arquivo": "Art_266_Culposo_Extravio_PMMG.jpg",
+      "driveId": "1UgO46mh_kXPnCL1kzHNzeS7DzeF64tax"
+    },
+    {
+      "artigo": 266,
+      "rotulo": "Art. 266 — Culposo Instalacao",
+      "arquivo": "Art_266_Culposo_Instalacao_PMMG.jpg",
+      "driveId": "1uGaoiMXK0FQUenIx2qbPt_W05vfqUCs1"
+    },
+    {
+      "artigo": 266,
+      "rotulo": "Art. 266 — Culposo Material Guerra",
+      "arquivo": "Art_266_Culposo_Material_Guerra_PMMG.jpg",
+      "driveId": "1kmEsDIn7mDCtX-yHno7Nga-2USBT6ark"
+    },
+    {
+      "artigo": 266,
+      "rotulo": "Art. 266 — Culposo Navio",
+      "arquivo": "Art_266_Culposo_Navio_PMMG.jpg",
+      "driveId": "1VZx0eM5TTLt-9ttuO8V6s4XQf-QFXKCc"
+    },
+    {
+      "artigo": 267,
+      "rotulo": "Art. 267 — Usura Casos Assimilados",
+      "arquivo": "Art_267_Usura_Casos_Assimilados_PMMG.jpg",
+      "driveId": "1-DTk3iVWBKncvsow-osbyiRRQnqQ0Uqe"
+    },
+    {
+      "artigo": 267,
+      "rotulo": "Art. 267 — Usura Pecuniaria",
+      "arquivo": "Art_267_Usura_Pecuniaria_PMMG.jpg",
+      "driveId": "1cbNfjdfkWnI7UD38OchlqhCwe1-JJUfJ"
+    },
+    {
+      "artigo": 268,
+      "rotulo": "Art. 268 — Incendio Culposo",
+      "arquivo": "Art_268_Incendio_Culposo_PMMG.jpg",
+      "driveId": "1tGahWhrOGjzPl5DWKF32NA0EcD98c-tX"
+    },
+    {
+      "artigo": 268,
+      "rotulo": "Art. 268 — Incendio",
+      "arquivo": "Art_268_Incendio_PMMG.jpg",
+      "driveId": "1h6Ro0dF8Li2Kg-fihBVh7nBcp3QPiTRe"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao Culposa Dinamite",
+      "arquivo": "Art_269_Explosao_Culposa_Dinamite_PMMG.jpg",
+      "driveId": "10gwzwiHgHYfpPl2AD87KfVGCzOWfcSB8"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao Culposa Nuclear",
+      "arquivo": "Art_269_Explosao_Culposa_Nuclear_PMMG.jpg",
+      "driveId": "1K06UrkIS10r0yJVWsMFB38W9F2V9HcMZ"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao Culposa",
+      "arquivo": "Art_269_Explosao_Culposa_PMMG.jpg",
+      "driveId": "1jxdQK9hfJpZTWxdSULqZoLle_dN1oeWE"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao Dinamite",
+      "arquivo": "Art_269_Explosao_Dinamite_PMMG.jpg",
+      "driveId": "1SsnLriOODjsW-SCWYGZyEt3eano1Z0z6"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao Nuclear",
+      "arquivo": "Art_269_Explosao_Nuclear_PMMG.jpg",
+      "driveId": "1nj2DY2OgQocOkWfsSs2AhNsnel4f04sw"
+    },
+    {
+      "artigo": 269,
+      "rotulo": "Art. 269 — Explosao",
+      "arquivo": "Art_269_Explosao_PMMG.jpg",
+      "driveId": "1Hs58UvNYi8ZEK9A98MUflY2dvnIUU13j"
+    },
+    {
+      "artigo": 270,
+      "rotulo": "Art. 270 — Gas Toxico Culposo",
+      "arquivo": "Art_270_Gas_Toxico_Culposo_PMMG.jpg",
+      "driveId": "1sBGLDtiSc35xAEEzQlxmySU9UdB1rImT"
+    },
+    {
+      "artigo": 270,
+      "rotulo": "Art. 270 — Gas Toxico",
+      "arquivo": "Art_270_Gas_Toxico_PMMG.jpg",
+      "driveId": "1ugNkbTCpkHHHEJnivECU_d-ts8FlcoDi"
+    },
+    {
+      "artigo": 271,
+      "rotulo": "Art. 271 — Abuso de Radiacao Culposo",
+      "arquivo": "Art_271_Abuso_de_Radiacao_Culposo_PMMG.jpg",
+      "driveId": "1K36ov4zeZ-piY4qTBhU7M9vo3QJtanJ3"
+    },
+    {
+      "artigo": 271,
+      "rotulo": "Art. 271 — Abuso de Radiacao",
+      "arquivo": "Art_271_Abuso_de_Radiacao_PMMG.jpg",
+      "driveId": "1GTd45NbewHUjRGCfNWAakqU_Xg7ziux8"
+    },
+    {
+      "artigo": 272,
+      "rotulo": "Art. 272 — Inundacao Culposa",
+      "arquivo": "Art_272_Inundacao_Culposa_PMMG.jpg",
+      "driveId": "1y7H3lx6XhRliiF3LwajBDUV8eJ46LQST"
+    },
+    {
+      "artigo": 272,
+      "rotulo": "Art. 272 — Inundacao",
+      "arquivo": "Art_272_Inundacao_PMMG.jpg",
+      "driveId": "1KxUpDDgdclC_6i6U6-Wfb4TKJaVxWBqe"
+    },
+    {
+      "artigo": 273,
+      "rotulo": "Art. 273 — Perigo de Inundacao",
+      "arquivo": "Art_273_Perigo_de_Inundacao_PMMG.jpg",
+      "driveId": "1UlLrBcIsCc83uWwBA0E1P-eGpiVGoIgX"
+    },
+    {
+      "artigo": 274,
+      "rotulo": "Art. 274 — Desabamento Culposo",
+      "arquivo": "Art_274_Desabamento_Culposo_PMMG.jpg",
+      "driveId": "1olpXR0qURGqbFIPgrtJs6nh00M_wtM_b"
+    },
+    {
+      "artigo": 274,
+      "rotulo": "Art. 274 — Desabamento",
+      "arquivo": "Art_274_Desabamento_PMMG.jpg",
+      "driveId": "1pdyKMPv2wuyTuv9Bkga9GvDE_jcF1Igz"
+    },
+    {
+      "artigo": 275,
+      "rotulo": "Art. 275 — Material Socorro Impedir",
+      "arquivo": "Art_275_Material_Socorro_Impedir_PMMG.jpg",
+      "driveId": "11sQpaTvfdOFL4NCCL5cLUTTVyr2JvFLC"
+    },
+    {
+      "artigo": 275,
+      "rotulo": "Art. 275 — Material Socorro Inutilizar",
+      "arquivo": "Art_275_Material_Socorro_Inutilizar_PMMG.jpg",
+      "driveId": "1Jxn35M5Tegfw4T2tN_PiI60P-N1WPvCL"
+    },
+    {
+      "artigo": 275,
+      "rotulo": "Art. 275 — Material Socorro Subtrair",
+      "arquivo": "Art_275_Material_Socorro_Subtrair_PMMG.jpg",
+      "driveId": "14-2irS-D9C3u3gI5C3PzH9C6yKVregmC"
+    },
+    {
+      "artigo": 276,
+      "rotulo": "Art. 276 — Aparelhamento Militar Culposo",
+      "arquivo": "Art_276_Aparelhamento_Militar_Culposo_PMMG.jpg",
+      "driveId": "1fol-GxEwrST4ttY7gfo1C82Kq_e_yRTl"
+    },
+    {
+      "artigo": 276,
+      "rotulo": "Art. 276 — Aparelhamento Militar",
+      "arquivo": "Art_276_Aparelhamento_Militar_PMMG.jpg",
+      "driveId": "14VLSh5ZOrttOgrSpc0nsMSvw_FTo2EqC"
+    },
+    {
+      "artigo": 278,
+      "rotulo": "Art. 278 — Epizootia Culposa",
+      "arquivo": "Art_278_Epizootia_Culposa_PMMG.jpg",
+      "driveId": "1WJOcvIAC_Ajmle58H6PxhCKHEGERILH_"
+    },
+    {
+      "artigo": 278,
+      "rotulo": "Art. 278 — Epizootia",
+      "arquivo": "Art_278_Epizootia_PMMG.jpg",
+      "driveId": "1vI1eW7Syir4l_nsMpnqKaFGtUn4wNFT7"
+    },
+    {
+      "artigo": 278,
+      "rotulo": "Art. 278 — Praga Vegetal",
+      "arquivo": "Art_278_Praga_Vegetal_PMMG.jpg",
+      "driveId": "1zsadPHc69cn4nLViGUAlF_M1msk3rG4A"
+    },
+    {
+      "artigo": 279,
+      "rotulo": "Art. 279 — Embriaguez ao Volante",
+      "arquivo": "Art_279_Embriaguez_ao_Volante_PMMG.jpg",
+      "driveId": "1jcu0Q6FkFPEd4eiXqZmgHwLXlftaIRWZ"
+    },
+    {
+      "artigo": 280,
+      "rotulo": "Art. 280 — Perigo Transito",
+      "arquivo": "Art_280_Perigo_Transito_PMMG.jpg",
+      "driveId": "1TqmJZwzpMSvhEH9FODbTN4L__SRDtrq8"
+    },
+    {
+      "artigo": 281,
+      "rotulo": "Art. 281 — Fuga Apos Acidente",
+      "arquivo": "Art_281_Fuga_Apos_Acidente_PMMG.jpg",
+      "driveId": "17K-tZx7120bg2HhK-tQAb24NavHJvu5i"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Culposo",
+      "arquivo": "Art_282_Desastre_Culposo_PMMG.jpg",
+      "driveId": "18h3ZyfeInES6J3IxX45WS_oNMA0FvroA"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Efetivo",
+      "arquivo": "Art_282_Desastre_Efetivo_PMMG.jpg",
+      "driveId": "1uXiWvnd_R0swFgD_EoVoMV_93DtrUWog"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Ferroviario Ato",
+      "arquivo": "Art_282_Desastre_Ferroviario_Ato_PMMG.jpg",
+      "driveId": "11rybSKoYlA5V4D-lnugwCAMz3XYrlT5B"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Ferroviario Danificar",
+      "arquivo": "Art_282_Desastre_Ferroviario_Danificar_PMMG.jpg",
+      "driveId": "10yOm-2qjwRXsBcbJmiTE5xkMPhFfER1o"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Ferroviario Falso Aviso",
+      "arquivo": "Art_282_Desastre_Ferroviario_Falso_Aviso_PMMG.jpg",
+      "driveId": "1LBRXvECl2gxY4cQtdIw1aB9kyLhhJabi"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Ferroviario Obstaculo",
+      "arquivo": "Art_282_Desastre_Ferroviario_Obstaculo_PMMG.jpg",
+      "driveId": "1umJKZuSfe_qGpv4TKr8pdieX_BWPHHTu"
+    },
+    {
+      "artigo": 282,
+      "rotulo": "Art. 282 — Desastre Quis Causar",
+      "arquivo": "Art_282_Desastre_Quis_Causar_PMMG.jpg",
+      "driveId": "1HUHTNYURNcxPB2AWrvBmmh8rrVYvvhhk"
     },
     {
       "artigo": 290,
