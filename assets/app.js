@@ -25,7 +25,7 @@ const CONFIG = {
     filaKey: 'didaticaia_fila_docentes_v1',
     docentesAprovadosUrl: 'assets/docentes-aprovados.json',
     coordEmail: 'tuliosantosfonseca@pmmg.mg.gov.br',
-    platformVersion: 'v6.17',
+    platformVersion: 'v6.18',
     infograficosUrl: 'assets/infograficos-catalogo.json',
     flashKey: 'didaticaia_flashcards_v1',
     minPasswordLength: 6,
@@ -230,7 +230,7 @@ async function loadInfoCatalog() {
     renderAulas();
 }
 
-/* ---------- Aulas: sequência com abertura por infográfico (v6.17) ---------- */
+/* ---------- Aulas: sequência com abertura por infográfico (v6.18) ---------- */
 let aulasData = null;
 let aulasDeck = 0;
 let aulasPos = 0;
@@ -610,7 +610,7 @@ function renderResumo() {
     if (upd) upd.textContent = 'DidáticaIA ' + CONFIG.platformVersion + ' · perfil: ' + (PROFILE_LABELS[type] || type);
     const estado = [
         'Plataforma <strong>' + CONFIG.platformVersion + '</strong> no ar (deploy verificado).',
-        'Infográficos Visual Law CPM: <strong>342/342</strong> publicados, com <a href="#infograficos">catálogo e leitor</a> nesta plataforma.',
+        'Infográficos Visual Law CPM: <strong>381/381</strong> publicados, com <a href="#infograficos">catálogo e leitor</a> nesta plataforma.',
         'Materiais de edições anteriores e conteúdos sensíveis: restritos à coordenação.',
         'Banco de questões das provas: <strong>42 de 42</strong> inseridas e auditadas (IEPM 008/2024), em revisão para publicação.',
         'Docentes aprovados: <strong>' + approvedCount + '</strong>' + (isCoord && pending ? ' · <strong>' + pending + ' solicitação(ões) aguardando decisão</strong>' : '') + '.',
@@ -638,7 +638,7 @@ function renderResumo() {
     ];
     const numeros = [
         '<strong>30 h/a</strong> · <strong>17</strong> planos (PA-01–PA-17)',
-        '<strong>342</strong> infográficos · <strong>15</strong> decks · <strong>5</strong> versões de slides',
+        '<strong>381</strong> infográficos · <strong>15</strong> decks · <strong>5</strong> versões de slides',
         '<strong>42</strong> questões (meta) · <strong>60</strong> questões no Simulado Espelho',
         '<strong>' + approvedCount + '</strong> docente(s) aprovado(s)',
     ];
@@ -695,7 +695,7 @@ function copiarInfoTexto() {
         'ESTADO ATUAL — ' + mesAtual,
         '- Banco de questões: 42 de 42 inseridas e auditadas pela IEPM 008/2024 (3 provas de 14; 3 fáceis, 7 médias, 4 difíceis), aguardando publicação.',
         '- Fila de aprovação de docentes: ' + pending + ' solicitação(ões) aguardando decisão; ' + approvedCount + ' docente(s) aprovado(s).',
-        '- Infográficos Visual Law CPM: 342/342 publicados, com catálogo e leitor na plataforma.',
+        '- Infográficos Visual Law CPM: 381/381 publicados, com catálogo e leitor na plataforma.',
         '- Plataformas fundidas: espaço de coordenação (produção e revisão) + site DidáticaIA (face pública); materiais antigos e sensíveis restritos à coordenação.',
         '',
         'PRÓXIMOS PASSOS',

@@ -1,6 +1,6 @@
 {
   "atualizado": "19/12/2026",
-  "total": 342,
+  "total": 381,
   "infograficos": [
     {
       "artigo": 138,
@@ -1665,6 +1665,90 @@
       "driveId": "1HUHTNYURNcxPB2AWrvBmmh8rrVYvvhhk"
     },
     {
+      "artigo": 283,
+      "rotulo": "Art. 283 — Atentado Transporte Aeronave",
+      "arquivo": "Art_283_Atentado_Transporte_Aeronave_PMMG.jpg",
+      "driveId": "1QuFTDO11-N9KbK7skfGPnyUyrD9zxmpl"
+    },
+    {
+      "artigo": 283,
+      "rotulo": "Art. 283 — Atentado Transporte Culposo",
+      "arquivo": "Art_283_Atentado_Transporte_Culposo_PMMG.jpg",
+      "driveId": "1PjaRRRx8tFIS2TZiwaKlS5G8D_Kdlgr3"
+    },
+    {
+      "artigo": 283,
+      "rotulo": "Art. 283 — Atentado Transporte Navegacao",
+      "arquivo": "Art_283_Atentado_Transporte_Navegacao_PMMG.jpg",
+      "driveId": "1FjDH3nYDlfhm86bvzf1OEvvXVOli4067"
+    },
+    {
+      "artigo": 283,
+      "rotulo": "Art. 283 — Atentado Transporte Navio",
+      "arquivo": "Art_283_Atentado_Transporte_Navio_PMMG.jpg",
+      "driveId": "1P99BloLQceqno3-Dqyc-m9xr5Cvr0W2a"
+    },
+    {
+      "artigo": 283,
+      "rotulo": "Art. 283 — Sinistro",
+      "arquivo": "Art_283_Sinistro_PMMG.jpg",
+      "driveId": "1xg1alGV7eqNVe7k1fRNam0WqOq8RBlbW"
+    },
+    {
+      "artigo": 284,
+      "rotulo": "Art. 284 — Atentado Viatura Culposo",
+      "arquivo": "Art_284_Atentado_Viatura_Culposo_PMMG.jpg",
+      "driveId": "1aBXGq8AOhWcpupPFdGcCt_yuYSXFW1XO"
+    },
+    {
+      "artigo": 284,
+      "rotulo": "Art. 284 — Atentado Viatura",
+      "arquivo": "Art_284_Atentado_Viatura_PMMG.jpg",
+      "driveId": "1one3xKTBSQZPa8f1QSSoF-vRvssa7g03"
+    },
+    {
+      "artigo": 284,
+      "rotulo": "Art. 284 — Desastre Efetivo",
+      "arquivo": "Art_284_Desastre_Efetivo_PMMG.jpg",
+      "driveId": "1CmKbeOjpi6rY6TY4iwUQ4X4VyzjEFIYo"
+    },
+    {
+      "artigo": 286,
+      "rotulo": "Art. 286 — Arremesso Lesao",
+      "arquivo": "Art_286_Arremesso_Lesao_PMMG.jpg",
+      "driveId": "1rqGBablOdda5wlvd2om8U6a6lXLbk6wk"
+    },
+    {
+      "artigo": 286,
+      "rotulo": "Art. 286 — Arremesso Morte",
+      "arquivo": "Art_286_Arremesso_Morte_PMMG.jpg",
+      "driveId": "1Rn1rN1GB1TiV8FVWh3zEm-TeBt5LM_V4"
+    },
+    {
+      "artigo": 286,
+      "rotulo": "Art. 286 — Arremesso Projetil",
+      "arquivo": "Art_286_Arremesso_Projetil_PMMG.jpg",
+      "driveId": "1bGnTp1FjfF_2pQTovo1lzxpKWE2hpE7Q"
+    },
+    {
+      "artigo": 287,
+      "rotulo": "Art. 287 — Atentado Servico Utilidade",
+      "arquivo": "Art_287_Atentado_Servico_Utilidade_PMMG.jpg",
+      "driveId": "1BuySNw4r4o9_3CjTA1bji78-2oYlA1dx"
+    },
+    {
+      "artigo": 288,
+      "rotulo": "Art. 288 — Impedir Instalacao",
+      "arquivo": "Art_288_Impedir_Instalacao_PMMG.jpg",
+      "driveId": "1NHD2B8E73a09JrVWZhzR1o5Xcm7DlE5P"
+    },
+    {
+      "artigo": 288,
+      "rotulo": "Art. 288 — Interrupcao Comunicacao",
+      "arquivo": "Art_288_Interrupcao_Comunicacao_PMMG.jpg",
+      "driveId": "1pNVdc-3lXW0Q7-PVB1ts9HR8wUnUF1oT"
+    },
+    {
       "artigo": 290,
       "rotulo": "Art. 290 — Deposito Guarda Entorpecente",
       "arquivo": "Art_290_Deposito_Guarda_Entorpecente_PMMG.jpg",
@@ -1741,6 +1825,156 @@
       "rotulo": "Art. 290 — Vender Fornecer Entorpecente",
       "arquivo": "Art_290_Vender_Fornecer_Entorpecente_PMMG.jpg",
       "driveId": "1_qr4UgPjpG-PPFMVRm9RPSvT_p4_LOT-"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Apropriar",
+      "arquivo": "Art_291_Apropriar_PMMG.jpg",
+      "driveId": "1Cqi9c2PhNUEJyuOf4fQAMmUWV7Q25Xc8"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Contribuir",
+      "arquivo": "Art_291_Contribuir_PMMG.jpg",
+      "driveId": "1x_ytmtBPnOOi_rdLYDfz4tefcFj_ch-B"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Induzir",
+      "arquivo": "Art_291_Induzir_PMMG.jpg",
+      "driveId": "1xHQBa6UYUTKzXf1jnXgz-MnOX9f1QgbV"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Lancar Mao",
+      "arquivo": "Art_291_Lancar_Mao_PMMG.jpg",
+      "driveId": "1FiRJpXHyaf-4GIypbD2CZpOD_FV5rxqR"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Receita Ilegal Aviar",
+      "arquivo": "Art_291_Receita_Ilegal_Aviar_PMMG.jpg",
+      "driveId": "1lHCOimRsoK7JJ_dKHj6aP1fwfBJ27QTz"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Receita Ilegal Fornecer",
+      "arquivo": "Art_291_Receita_Ilegal_Fornecer_PMMG.jpg",
+      "driveId": "1eOP2sEGEvkrNRuqiJn58t6UYEYDmEorI"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Receita Ilegal Prescrever",
+      "arquivo": "Art_291_Receita_Ilegal_Prescrever_PMMG.jpg",
+      "driveId": "1DJnpBPFRJdyc10uuXirMdQ9d2cvvJf3z"
+    },
+    {
+      "artigo": 291,
+      "rotulo": "Art. 291 — Subtrair",
+      "arquivo": "Art_291_Subtrair_PMMG.jpg",
+      "driveId": "1ykWvyBqnrzBekj9yKWxV4Zudat_JTAQZ"
+    },
+    {
+      "artigo": 292,
+      "rotulo": "Art. 292 — Epidemia Culposa Morte",
+      "arquivo": "Art_292_Epidemia_Culposa_Morte_PMMG.jpg",
+      "driveId": "1k5vkFpWXoIFwyd85tkkdIQUw907K_IH1"
+    },
+    {
+      "artigo": 292,
+      "rotulo": "Art. 292 — Epidemia Culposa",
+      "arquivo": "Art_292_Epidemia_Culposa_PMMG.jpg",
+      "driveId": "1A_nqqadopyuitwcQzgqNyI3bRNsKb-cO"
+    },
+    {
+      "artigo": 292,
+      "rotulo": "Art. 292 — Epidemia Morte",
+      "arquivo": "Art_292_Epidemia_Morte_PMMG.jpg",
+      "driveId": "1D7C7aP50s02JQto2CAR2vQauoQCK2mxF"
+    },
+    {
+      "artigo": 292,
+      "rotulo": "Art. 292 — Epidemia",
+      "arquivo": "Art_292_Epidemia_PMMG.jpg",
+      "driveId": "1UOnR6lCEsiLd1MzTLcId12zLh8fRW0-5"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Deposito",
+      "arquivo": "Art_293_Deposito_PMMG.jpg",
+      "driveId": "1UGvOcUVZ7V0otbHFgCBZ-Je4ceYC6b63"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Entregar Consumo",
+      "arquivo": "Art_293_Entregar_Consumo_PMMG.jpg",
+      "driveId": "1u1eRWdi1pjy9DbPuwDj9oANvyMFcqr5W"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Envenenamento Culposo Morte",
+      "arquivo": "Art_293_Envenenamento_Culposo_Morte_PMMG.jpg",
+      "driveId": "1Br4b4UDWq46hd5A6awEveCpVw6OD7f0P"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Envenenamento Culposo",
+      "arquivo": "Art_293_Envenenamento_Culposo_PMMG.jpg",
+      "driveId": "1vdBIXz-XwVn2g0f0nfPTLTZpAT8ArzwZ"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Envenenamento Morte",
+      "arquivo": "Art_293_Envenenamento_Morte_PMMG.jpg",
+      "driveId": "1AHZD_e2W4jJe5cCi7Y6cbLGh6VgZmIO8"
+    },
+    {
+      "artigo": 293,
+      "rotulo": "Art. 293 — Envenenamento",
+      "arquivo": "Art_293_Envenenamento_PMMG.jpg",
+      "driveId": "1eY6GiP26MhOCCvVYZy-U8AcUrR9V_MUI"
+    },
+    {
+      "artigo": 294,
+      "rotulo": "Art. 294 — Poluicao Agua Culposa",
+      "arquivo": "Art_294_Poluicao_Agua_Culposa_PMMG.jpg",
+      "driveId": "1VuzkFTsP1C5auFQWB5hCjIa0RximWM4P"
+    },
+    {
+      "artigo": 294,
+      "rotulo": "Art. 294 — Poluicao Agua",
+      "arquivo": "Art_294_Poluicao_Agua_PMMG.jpg",
+      "driveId": "1m4sUyqa56alJem8AttwVt0fcrkZdUH3c"
+    },
+    {
+      "artigo": 295,
+      "rotulo": "Art. 295 — Substancia Nociva Culposa",
+      "arquivo": "Art_295_Substancia_Nociva_Culposa_PMMG.jpg",
+      "driveId": "1DfMcAoe1eLwIZ6M9Ib31cl-N913TCFMp"
+    },
+    {
+      "artigo": 295,
+      "rotulo": "Art. 295 — Substancia Nociva",
+      "arquivo": "Art_295_Substancia_Nociva_PMMG.jpg",
+      "driveId": "1NV1lUjIN7F6wOqPtaPmqOZrhE578wcLO"
+    },
+    {
+      "artigo": 296,
+      "rotulo": "Art. 296 — Substancia Alterada Culposa",
+      "arquivo": "Art_296_Substancia_Alterada_Culposa_PMMG.jpg",
+      "driveId": "1j9e1Pf9hSVXORgqdvu-NkNU6clycxUI6"
+    },
+    {
+      "artigo": 296,
+      "rotulo": "Art. 296 — Substancia Alterada",
+      "arquivo": "Art_296_Substancia_Alterada_PMMG.jpg",
+      "driveId": "10tmH0N9lqPrEM7QA82-3Vy6ROVbUw8jW"
+    },
+    {
+      "artigo": 297,
+      "rotulo": "Art. 297 — Omissao Notificacao",
+      "arquivo": "Art_297_Omissao_Notificacao_PMMG.jpg",
+      "driveId": "1QsRm8nsaHE_tJA_qeWUhC1jIfK2lx_wd"
     },
     {
       "artigo": 298,
